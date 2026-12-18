@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "Active & liquid momentum",
+  "description": "Educational template. Enters tokens with unusual swap activity, adequate pool liquidity and positive short-term momentum. Not a recommendation.",
+  "universe": {"venues": ["fixture-meteora", "fixture-pumpfun", "fixture-pumpswap"], "quoteAssets": ["SOL"], "minInstrumentAgeMs": 300000},
+  "trigger": {"kind": "market_event", "eventKinds": ["swap"]},
+  "entry": {"op": "all", "children": [
+    {"op": "gte", "left": {"feature": "swap_count", "windowMs": 60000}, "right": {"type": "count", "value": 12}},
+    {"op": "gte", "left": {"feature": "liquidity_quote"}, "right": {"type": "quote_atomic", "value": "80000000000"}},
+    {"op": "gte", "left": {"feature": "return", "windowMs": 300000}, "right": {"type": "bps", "value": 300}},
+    {"op": "gt", "left": {"feature": "buy_count", "windowMs": 60000}, "right": {"feature": "sell_count", "windowMs": 60000}}
+  ]},
+  "sizing": {"kind": "fixed_quote", "amountAtomic": "1000000000"},
+  "exits": {"stopLossBps": 800, "takeProfitBps": 1500, "maxHoldMs": 1200000},
+  "limits": {"maxOpenPositions": 2, "maxOrderQuoteAtomic": "2000000000", "maxSlippageBps": 300, "maxDataAgeMs": 15000, "cooldownMs": 600000},
+  "costProfileId": "fixture-cost-v1"
+}

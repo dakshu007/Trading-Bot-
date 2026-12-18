@@ -1,0 +1,279 @@
+{
+  "instruments": [
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767229920000,
+      "id": "FXeW5qFCiwdA7skjqEHqtkk5MLs7TXh4nwVVJpGu",
+      "name": "Velora",
+      "poolId": "FX33dpu7AuLvD2LPFj2fV4j8urwsd16oVkB9Acf3",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "VLRA",
+      "venue": 0
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767208500000,
+      "id": "FXssBYo6TbYAwxGet2WjZdU69qrtakUJyj1Tn26M",
+      "name": "Quillfin",
+      "poolId": "FX5LGgHaFwoQSEEfCa9GguB1WPYKKpXxmBLgqRAM",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "QFIN",
+      "venue": 1
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767199560000,
+      "id": "FX32vdk6JwnrzxoDzTWNh6aGZX1nj1fa5mVXY7fo",
+      "name": "Brightmoss",
+      "poolId": "FX83H4sBvNHKzhkvA3vDDcEDiPCzcSR7ojXy6Ds7",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "BMOS",
+      "venue": 2
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767192240000,
+      "id": "FX2dyUTDcNyCJCGaYaTVHttwt1hUNz5tjxrZqXPv",
+      "name": "Tundrix",
+      "poolId": "FX7FpTW7NQqwL6xxRv7ZD7dafLeuwx5fNdDckDoo",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "TNDX",
+      "venue": 0
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767209580000,
+      "id": "FXH9ycJRvqHsW8iyJUUhgPz1B4DLkJeMBR5vqfuW",
+      "name": "Copperleaf",
+      "poolId": "FXYGZWhyMrMHwQXd26F3LQ3xWyf67ktb3e4hRnCB",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "CPLF",
+      "venue": 1
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767200700000,
+      "id": "FXcXdiaup2VZ57ywPrAtMXLSxAGpg1wcP8SgTkdh",
+      "name": "Nimbusk",
+      "poolId": "FXLFHRAxnrCyCLEQgi6ogusNrBwS5kGTotEQBXqd",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "NMBK",
+      "venue": 2
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767228120000,
+      "id": "FXGjhmuLrKmMuCvTsX4QskC6gQbAbZsvSkWXf2eA",
+      "name": "Orchidra",
+      "poolId": "FXdJf2qFXrT4ttcjLRHGMf1XhF784MGh225XM8tN",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "ORCH",
+      "venue": 0
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767202440000,
+      "id": "FXn93Dy6VWddbGtdTQzEWUWodS9pbW38WnZ1zZAY",
+      "name": "Saltwhistle",
+      "poolId": "FXMFBp6CaokaW6yMY5hoYnXwUNALS3rAihz9YQEA",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "SLTW",
+      "venue": 1
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767198420000,
+      "id": "FXZbrYNccYcTMtu4wf9oNvUE8VaPhKx6b7iLd3rw",
+      "name": "Emberly",
+      "poolId": "FXFt7GPwmUgJYiPUKLxd9JTcyi4woJjV6EbSc15E",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "EMBR",
+      "venue": 2
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767202620000,
+      "id": "FX5eNrugeGwWLhxVpTqZ3ZyDtxFxexret6NcQWuD",
+      "name": "Glasswing",
+      "poolId": "FXX1h2dsRJ9dGJNtd2mmNw4c9zFBJcoQjcTmzBXb",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "GLSW",
+      "venue": 0
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767212280000,
+      "id": "FXaH5BuY7rQNQnJGqBorz7utQqwKpSSywgYVseJc",
+      "name": "Driftmark",
+      "poolId": "FXXQ8eymPJNfwYiLx9Ep4B8Doti1gJ3xf7vDWBi1",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "DRFT",
+      "venue": 1
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767206040000,
+      "id": "FXyn6HXfcG9wuNWQTuZfB72hb2VrtthKovFEquRL",
+      "name": "Lumenhook",
+      "poolId": "FXoRFtrWg1GFKmBANKFfQtibSBeb67stMB3evqdG",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "LMHK",
+      "venue": 2
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767225960000,
+      "id": "FXfqrAcRzWNqqCcW7EhLKev9BY5yGdGB86cRdfUV",
+      "name": "Pebblequartz",
+      "poolId": "FXQg5sCgVTx47doVE5U6bAAATNr2zF21nW1RV3ZG",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "PBQZ",
+      "venue": 0
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767194160000,
+      "id": "FXtiFFtqeixJmMoJg7wP75xBxmSu63s4eSnXP4ZW",
+      "name": "Hollowfern",
+      "poolId": "FXR5TdwQU7yuXgKMuPeJNKZVSSUA5VS9UDupfa9g",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "HLWF",
+      "venue": 1
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767209580000,
+      "id": "FX7mVyYJCeoXrVzjgkxYznLL7ixskJDBnUTJ8FRd",
+      "name": "Cindermoth",
+      "poolId": "FXFjHXL2Zm7VWh1iQuwMqqJ5ZwP3dTRJB4qyC3oG",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "CNDM",
+      "venue": 2
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767229980000,
+      "id": "FX496SHPbqkubH2XKpz8ShA5Ef5jywBhsRAYLrsQ",
+      "name": "Starling Ridge",
+      "poolId": "FXTnDQrUEn9mGnG1wyVeVDSX1Cwi7UwyuyC89NQp",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "STRG",
+      "venue": 0
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767192600000,
+      "id": "FXbf9fva7RtnKQpsoQSvYMnKBECYwTFVHhRmhaiQ",
+      "name": "Marrowlight",
+      "poolId": "FXTWhCkAzT34mE4khDWZ15MwCZqncMPVFv36uHfa",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "MRWL",
+      "venue": 1
+    },
+    {
+      "baseDecimals": 6,
+      "createdMs": 1767197640000,
+      "id": "FX3GPruzfUwbSWwghRVWWQf3vcyF999zjbknEQNb",
+      "name": "Finchgate",
+      "poolId": "FXWT1FRGuURGXWTt2tddbMscCzy6m64CjfW96GXc",
+      "quoteAsset": "SOL",
+      "safety": "unknown",
+      "symbol": "FNCH",
+      "venue": 2
+    }
+  ],
+  "manifest": {
+    "eventCount": 67220,
+    "eventSchemaVersion": 1,
+    "generatorVersion": "synthetic-cp-v1",
+    "hash": "sha256:6be6a46cd3ee8f254ba8e2a858a951db8c541fe3c722d7927d13668ad014154d",
+    "id": "fixture-solana-synthetic",
+    "includesFailedInstruments": true,
+    "instrumentCount": 18,
+    "intervalEndMs": 1767236400000,
+    "intervalStartMs": 1767225600000,
+    "label": "Synthetic demo data",
+    "license": "Synthetic data generated locally; no third-party rights",
+    "missingIntervals": [
+      {
+        "endMs": 1767231325000,
+        "reason": "Injected synthetic outage; events were dropped and not backfilled",
+        "startMs": 1767231300000,
+        "venue": "fixture-pumpswap"
+      }
+    ],
+    "notes": [
+      "Prices, liquidity and trades are synthetic and do not represent any real token or venue.",
+      "Fixture venues approximate pool mechanics as constant product; they are not supported real venues.",
+      "Receipt delay of 40–250 ms is simulated; block times are synthetic."
+    ],
+    "orderingQuality": "total (synthetic, receipt-time order)",
+    "rngVersion": "xoshiro256ss-v1",
+    "seed": 20260101,
+    "source": "Deterministic local generator (no external provider)",
+    "synthetic": true,
+    "universeRule": "All generated instruments, including abandoned and rugged pools (no survivorship filter)",
+    "version": "synthetic-cp-v1-seed20260101"
+  },
+  "venues": [
+    {
+      "capabilities": [
+        "swaps",
+        "discovery",
+        "direction",
+        "participants"
+      ],
+      "feeBps": 100,
+      "id": "fixture-pumpfun",
+      "kind": "launchpad",
+      "models": "Pump.fun-style bonding-curve launches (approximated as constant product)",
+      "name": "Fixture launchpad",
+      "supported": false
+    },
+    {
+      "capabilities": [
+        "swaps",
+        "liquidity",
+        "direction",
+        "participants"
+      ],
+      "feeBps": 25,
+      "id": "fixture-pumpswap",
+      "kind": "amm",
+      "models": "PumpSwap-style constant-product AMM pools",
+      "name": "Fixture AMM",
+      "supported": false
+    },
+    {
+      "capabilities": [
+        "swaps",
+        "liquidity",
+        "direction",
+        "participants"
+      ],
+      "feeBps": 30,
+      "id": "fixture-meteora",
+      "kind": "amm",
+      "models": "Meteora-style pools (approximated as constant product)",
+      "name": "Fixture dynamic pool",
+      "supported": false
+    }
+  ]
+}

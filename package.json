@@ -1,0 +1,19 @@
+{
+  "name": "ai-trading-studio",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "api": "cargo run --release -p studio-api",
+    "web": "pnpm --filter @studio/web dev",
+    "build": "cargo build --release --workspace && pnpm --filter @studio/web build",
+    "test": "cargo test --workspace && pnpm --filter @studio/web typecheck",
+    "lint": "cargo clippy --workspace --all-targets -- -D warnings && pnpm --filter @studio/web lint",
+    "seed": "cargo run --release -p studio-bench -- seed",
+    "bench": "cargo run --release -p studio-bench -- bench",
+    "evals": "cargo run --release -p studio-bench -- evals",
+    "e2e": "bash scripts/e2e.sh",
+    "bench:quick": "cargo run --release -p studio-bench -- bench --quick",
+    "fmt": "cargo fmt --all"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "Fixture rule A",
+  "description": "Synthetic test fixture from the specification. Not a suggested real-money strategy or profitable parameter set.",
+  "universe": {"venues": ["fixture-pumpfun"], "quoteAssets": ["SOL"], "minInstrumentAgeMs": 60000},
+  "trigger": {"kind": "market_event", "eventKinds": ["swap"]},
+  "entry": {"op": "all", "children": [
+    {"op": "gte", "left": {"feature": "swap_count", "windowMs": 60000}, "right": {"type": "count", "value": 20}},
+    {"op": "gte", "left": {"feature": "liquidity_quote"}, "right": {"type": "quote_atomic", "value": "100000000"}}
+  ]},
+  "sizing": {"kind": "fixed_quote", "amountAtomic": "1000000"},
+  "exits": {"stopLossBps": 100, "takeProfitBps": 200, "maxHoldMs": 600000},
+  "limits": {"maxOpenPositions": 1, "maxOrderQuoteAtomic": "1000000", "maxSlippageBps": 50, "maxDataAgeMs": 1000, "cooldownMs": 30000},
+  "costProfileId": "fixture-cost-v1"
+}

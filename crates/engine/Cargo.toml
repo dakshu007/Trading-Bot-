@@ -1,0 +1,17 @@
+[package]
+name = "studio-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+studio-domain.workspace = true
+studio-strategy.workspace = true
+studio-indicators.workspace = true
+studio-market-data.workspace = true
+studio-risk.workspace = true
+studio-simulator.workspace = true
+studio-ledger.workspace = true

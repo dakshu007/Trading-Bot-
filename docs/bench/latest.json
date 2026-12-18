@@ -1,0 +1,349 @@
+{
+  "environment": {
+    "arch": "x86_64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logicalCpus": 4,
+    "memoryGiB": 15.7,
+    "note": "Shared cloud container; other tenants may add noise. Single run, no CPU pinning.",
+    "os": "linux 6.18.44-fc-v2836",
+    "profile": "release (lto=thin, codegen-units=1)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "virtualized": true
+  },
+  "featureThroughput": {
+    "events": 374657,
+    "eventsPerSec": 10584053.698470762,
+    "features": 9,
+    "name": "normalized event → incremental feature update",
+    "note": "Single thread, all template features (rolling windows + candle indicators) updated per event. Events are pre-decoded in memory.",
+    "wallMs": 35.398252
+  },
+  "fixtures": {
+    "base": {
+      "events": 67220,
+      "hash": "sha256:6be6a46cd3ee8f254ba8e2a858a951db8c541fe3c722d7927d13668ad014154d"
+    },
+    "load": {
+      "activityScale": 6.0,
+      "events": 374657,
+      "hash": "sha256:a1e8fa2e3f53bba61822fc6c139c4906dd2e80eac787d1d7a37c38f184a2e866"
+    }
+  },
+  "generatedAtUnixMs": 1797608371403,
+  "journal": {
+    "maxNs": 2212748,
+    "meanNs": 88498,
+    "name": "durable intent append (write + fdatasync)",
+    "note": "Local container filesystem; durability semantics depend on the underlying storage and are not verified here.",
+    "p50Ns": 78926,
+    "p95Ns": 147778,
+    "p999Ns": null,
+    "p99Ns": 241670,
+    "path": "/home/user/Trading-Bot-/.data",
+    "recordBytes": 189,
+    "samples": 5000
+  },
+  "label": "Local in-process engine benchmarks on SYNTHETIC data. Not on-chain execution latency; not a competitive claim.",
+  "openLoop": [
+    {
+      "achievedRate": 10000.313853183407,
+      "fanOut": "every strategy engine evaluates every event; no shared feature state across strategies yet",
+      "maxNs": 1588624,
+      "meanNs": 2398,
+      "name": "1 strategies @ 10000 ev/s (open loop)",
+      "p50Ns": 729,
+      "p95Ns": 4911,
+      "p999Ns": 273656,
+      "p99Ns": 6024,
+      "samples": 30000,
+      "saturated": false,
+      "strategies": 1,
+      "targetRate": 10000
+    },
+    {
+      "achievedRate": 50000.295585080734,
+      "fanOut": "every strategy engine evaluates every event; no shared feature state across strategies yet",
+      "maxNs": 3528035,
+      "meanNs": 33500,
+      "name": "1 strategies @ 50000 ev/s (open loop)",
+      "p50Ns": 1279,
+      "p95Ns": 79379,
+      "p999Ns": 2185856,
+      "p99Ns": 1028776,
+      "samples": 150000,
+      "saturated": false,
+      "strategies": 1,
+      "targetRate": 50000
+    },
+    {
+      "achievedRate": 10000.282301302512,
+      "fanOut": "every strategy engine evaluates every event; no shared feature state across strategies yet",
+      "maxNs": 2764245,
+      "meanNs": 25092,
+      "name": "10 strategies @ 10000 ev/s (open loop)",
+      "p50Ns": 4511,
+      "p95Ns": 31371,
+      "p999Ns": 1731319,
+      "p99Ns": 716017,
+      "samples": 30000,
+      "saturated": false,
+      "strategies": 10,
+      "targetRate": 10000
+    },
+    {
+      "achievedRate": 1000.3244599067516,
+      "fanOut": "every strategy engine evaluates every event; no shared feature state across strategies yet",
+      "maxNs": 1301738,
+      "meanNs": 41678,
+      "name": "100 strategies @ 1000 ev/s (open loop)",
+      "p50Ns": 35798,
+      "p95Ns": 74036,
+      "p999Ns": null,
+      "p99Ns": 105020,
+      "samples": 3000,
+      "saturated": false,
+      "strategies": 100,
+      "targetRate": 1000
+    },
+    {
+      "achievedRate": 8434.771602321103,
+      "fanOut": "every strategy engine evaluates every event; no shared feature state across strategies yet",
+      "maxNs": 556805433,
+      "meanNs": 72550681,
+      "name": "100 strategies @ 10000 ev/s (open loop)",
+      "p50Ns": 67412,
+      "p95Ns": 421699501,
+      "p999Ns": 554257910,
+      "p99Ns": 525680966,
+      "samples": 30000,
+      "saturated": true,
+      "strategies": 100,
+      "targetRate": 10000
+    },
+    {
+      "achievedRate": 849.3467667505263,
+      "fanOut": "every strategy engine evaluates every event; no shared feature state across strategies yet",
+      "maxNs": 533126016,
+      "meanNs": 175573231,
+      "name": "1000 strategies @ 1000 ev/s (open loop)",
+      "p50Ns": 110696853,
+      "p95Ns": 496524396,
+      "p999Ns": null,
+      "p99Ns": 522692180,
+      "samples": 3000,
+      "saturated": true,
+      "strategies": 1000,
+      "targetRate": 1000
+    }
+  ],
+  "quick": false,
+  "replay": [
+    {
+      "decisionsHash": "sha256:f6e510534eed750d4913d5fc48af1fa3df323a11ea380f62b56df046cbeafcff",
+      "events": 67220,
+      "eventsPerSec": 1142153.0441241655,
+      "intents": 65,
+      "speedupVsRealTime": 183505.6958723741,
+      "stageLatency": [
+        {
+          "maxNs": 23539,
+          "p50Ns": 54,
+          "p95Ns": 211,
+          "p999Ns": 6630,
+          "p99Ns": 314,
+          "samples": 66938,
+          "stage": "feature_update"
+        },
+        {
+          "maxNs": 135669,
+          "p50Ns": 251,
+          "p95Ns": 1576,
+          "p999Ns": 9449,
+          "p99Ns": 2058,
+          "samples": 66938,
+          "stage": "strategy_evaluation"
+        },
+        {
+          "maxNs": 29505,
+          "p50Ns": 102,
+          "p95Ns": 146,
+          "p999Ns": 572,
+          "p99Ns": 310,
+          "samples": 17265,
+          "stage": "risk_check"
+        },
+        {
+          "maxNs": 135883,
+          "p50Ns": 430,
+          "p95Ns": 1785,
+          "p999Ns": 15463,
+          "p99Ns": 2437,
+          "samples": 66938,
+          "stage": "event_to_decision"
+        }
+      ],
+      "strategy": "active-liquid-momentum",
+      "trades": 31,
+      "wallMs": 58.853759
+    },
+    {
+      "decisionsHash": "sha256:ed0f6d8cdd290fe4f8318605d691f0fd03411733fb4648cd4963ba8a3b587e11",
+      "events": 67220,
+      "eventsPerSec": 3813614.6610733652,
+      "intents": 25,
+      "speedupVsRealTime": 612719.999101344,
+      "stageLatency": [
+        {
+          "maxNs": 26711,
+          "p50Ns": 46,
+          "p95Ns": 67,
+          "p999Ns": 466,
+          "p99Ns": 209,
+          "samples": 42045,
+          "stage": "feature_update"
+        },
+        {
+          "maxNs": 76010,
+          "p50Ns": 102,
+          "p95Ns": 119,
+          "p999Ns": 2428,
+          "p99Ns": 1002,
+          "samples": 42045,
+          "stage": "strategy_evaluation"
+        },
+        {
+          "maxNs": 28304,
+          "p50Ns": 85,
+          "p95Ns": 175,
+          "p999Ns": null,
+          "p99Ns": 558,
+          "samples": 911,
+          "stage": "risk_check"
+        },
+        {
+          "maxNs": 76226,
+          "p50Ns": 243,
+          "p95Ns": 342,
+          "p999Ns": 7822,
+          "p99Ns": 1173,
+          "samples": 42045,
+          "stage": "event_to_decision"
+        }
+      ],
+      "strategy": "rsi-oversold-bounce",
+      "trades": 11,
+      "wallMs": 17.626322
+    },
+    {
+      "decisionsHash": "sha256:3e4a38913f3335548058389e906f0fe3363c0578f3d279c09551e9a1f4eb3ad9",
+      "events": 67220,
+      "eventsPerSec": 2393890.4155885642,
+      "intents": 30,
+      "speedupVsRealTime": 384617.9186009594,
+      "stageLatency": [
+        {
+          "maxNs": 34108,
+          "p50Ns": 54,
+          "p95Ns": 72,
+          "p999Ns": 710,
+          "p99Ns": 224,
+          "samples": 66938,
+          "stage": "feature_update"
+        },
+        {
+          "maxNs": 19070,
+          "p50Ns": 141,
+          "p95Ns": 195,
+          "p999Ns": 1510,
+          "p99Ns": 238,
+          "samples": 66938,
+          "stage": "strategy_evaluation"
+        },
+        {
+          "maxNs": 2378,
+          "p50Ns": 702,
+          "p95Ns": 1811,
+          "p999Ns": null,
+          "p99Ns": 2378,
+          "samples": 24,
+          "stage": "risk_check"
+        },
+        {
+          "maxNs": 373574,
+          "p50Ns": 352,
+          "p95Ns": 449,
+          "p999Ns": 9805,
+          "p99Ns": 599,
+          "samples": 66938,
+          "stage": "event_to_decision"
+        }
+      ],
+      "strategy": "ema-crossover-trend",
+      "trades": 13,
+      "wallMs": 28.079815
+    },
+    {
+      "decisionsHash": "sha256:23f72b9c08b7f645fd496f35e265add026007e979c01dfd713e077c5fa888fe1",
+      "events": 67220,
+      "eventsPerSec": 1840147.316905342,
+      "intents": 278,
+      "speedupVsRealTime": 295649.9705828279,
+      "stageLatency": [
+        {
+          "maxNs": 37185,
+          "p50Ns": 50,
+          "p95Ns": 118,
+          "p999Ns": 5880,
+          "p99Ns": 255,
+          "samples": 24893,
+          "stage": "feature_update"
+        },
+        {
+          "maxNs": 157397,
+          "p50Ns": 938,
+          "p95Ns": 1200,
+          "p999Ns": 15777,
+          "p99Ns": 2361,
+          "samples": 24893,
+          "stage": "strategy_evaluation"
+        },
+        {
+          "maxNs": 13753,
+          "p50Ns": 86,
+          "p95Ns": 130,
+          "p999Ns": 349,
+          "p99Ns": 205,
+          "samples": 18840,
+          "stage": "risk_check"
+        },
+        {
+          "maxNs": 157540,
+          "p50Ns": 1081,
+          "p95Ns": 1407,
+          "p999Ns": 16669,
+          "p99Ns": 4172,
+          "samples": 24893,
+          "stage": "event_to_decision"
+        }
+      ],
+      "strategy": "fixture-rule-a",
+      "trades": 105,
+      "wallMs": 36.529684
+    }
+  ],
+  "ruleEval": {
+    "batchMeanNs": 109.2550748,
+    "features": 20,
+    "maxNs": 51827,
+    "meanNs": 126,
+    "name": "rule-only eval, 20 precompiled predicates",
+    "note": "Per-call samples include Instant::now() overhead; batchMeanNs does not. Features precomputed; evaluation only.",
+    "p50Ns": 123,
+    "p95Ns": 126,
+    "p999Ns": 478,
+    "p99Ns": 127,
+    "predicates": 20,
+    "samples": 1000000
+  },
+  "totalWallMs": 22230
+}

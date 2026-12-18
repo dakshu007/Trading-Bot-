@@ -1,0 +1,19 @@
+# Rust
+/target
+**/*.rs.bk
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.pnpm-store/
+# Env / secrets
+.env
+.env.*
+!.env.example
+# Local runtime data
+/.data/
+/apps/web/test-results/
+/apps/web/playwright-report/
+# OS
+.DS_Store

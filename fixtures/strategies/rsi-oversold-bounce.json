@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "RSI oversold bounce",
+  "description": "Educational template. Mean-reversion idea: buy liquid tokens whose 1-minute RSI is deeply oversold. Not a recommendation.",
+  "universe": {"venues": ["fixture-meteora", "fixture-pumpswap"], "quoteAssets": ["SOL"], "minInstrumentAgeMs": 900000},
+  "trigger": {"kind": "market_event", "eventKinds": ["swap"]},
+  "entry": {"op": "all", "children": [
+    {"op": "lt", "left": {"feature": "rsi", "intervalMs": 60000, "period": 14}, "right": {"type": "index", "value": 30}},
+    {"op": "gte", "left": {"feature": "liquidity_quote"}, "right": {"type": "quote_atomic", "value": "150000000000"}}
+  ]},
+  "sizing": {"kind": "budget_bps", "bps": 1000, "maxAtomic": "1500000000"},
+  "exits": {"stopLossBps": 600, "takeProfitBps": 1000, "maxHoldMs": 1800000},
+  "limits": {"maxOpenPositions": 2, "maxOrderQuoteAtomic": "1500000000", "maxSlippageBps": 200, "maxDataAgeMs": 20000, "cooldownMs": 900000},
+  "costProfileId": "fixture-cost-v1"
+}

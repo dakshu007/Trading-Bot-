@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "name": "EMA crossover trend",
+  "description": "Educational template. Trend-following: enter when the fast EMA crosses above the slow EMA with real volume; exit on a trailing stop or the opposite cross. Not a recommendation.",
+  "universe": {"venues": ["fixture-meteora", "fixture-pumpfun", "fixture-pumpswap"], "quoteAssets": ["SOL"], "minInstrumentAgeMs": 600000},
+  "trigger": {"kind": "market_event", "eventKinds": ["swap"]},
+  "entry": {"op": "all", "children": [
+    {"op": "crosses_above", "left": {"feature": "ema", "intervalMs": 60000, "period": 9}, "right": {"feature": "ema", "intervalMs": 60000, "period": 21}},
+    {"op": "gte", "left": {"feature": "volume_quote", "windowMs": 300000}, "right": {"type": "quote_atomic", "value": "20000000000"}}
+  ]},
+  "sizing": {"kind": "fixed_quote", "amountAtomic": "1000000000"},
+  "exits": {"stopLossBps": 1000, "trailingStopBps": 700, "maxHoldMs": 3600000,
+    "exitWhen": {"op": "crosses_below", "left": {"feature": "ema", "intervalMs": 60000, "period": 9}, "right": {"feature": "ema", "intervalMs": 60000, "period": 21}}},
+  "limits": {"maxOpenPositions": 3, "maxOrderQuoteAtomic": "1000000000", "maxSlippageBps": 300, "maxDataAgeMs": 15000, "cooldownMs": 300000},
+  "costProfileId": "fixture-cost-v1"
+}

@@ -1,0 +1,11 @@
+[package]
+name = "studio-indicators"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+studio-domain.workspace = true
+studio-strategy.workspace = true
