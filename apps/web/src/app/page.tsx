@@ -8,6 +8,8 @@ import { Engine } from "@/components/landing/Engine";
 import { ModelLab } from "@/components/landing/ModelLab";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
+import { RunLocally } from "@/components/landing/RunLocally";
+import { STATIC_SITE } from "@/lib/site";
 
 export default function LandingPage() {
   return (
@@ -27,6 +29,7 @@ export default function LandingPage() {
         <Safety />
         <Engine />
         <ModelLab />
+        {STATIC_SITE && <RunLocally />}
         <FinalCta />
       </main>
       <Footer />

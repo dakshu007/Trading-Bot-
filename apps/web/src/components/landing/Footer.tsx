@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/shell/Logo";
 import { brand } from "@/lib/brand";
+import { appHref } from "@/lib/site";
 
 const COLS = [
   {
@@ -46,8 +47,8 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    {l.href.startsWith("#") ? (
-                      <a href={l.href} className="text-[13.5px] text-fg-muted transition-colors hover:text-fg">
+                    {l.href.startsWith("#") || appHref(l.href) !== l.href ? (
+                      <a href={appHref(l.href)} className="text-[13.5px] text-fg-muted transition-colors hover:text-fg">
                         {l.label}
                       </a>
                     ) : (

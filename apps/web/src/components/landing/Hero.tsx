@@ -1,5 +1,6 @@
 import { ArrowRight, PlayCircle } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
+import { appHref } from "@/lib/site";
 import { brand } from "@/lib/brand";
 import { Backdrop } from "./Backdrop";
 import { HeroTerminal } from "./HeroTerminal";
@@ -38,7 +39,7 @@ export function Hero() {
           </p>
 
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row animate-fade-up [animation-delay:240ms]">
-            <ButtonLink href="/studio" size="lg" className="w-full sm:w-auto">
+            <ButtonLink href={appHref("/studio")} size="lg" className="w-full sm:w-auto">
               Build a strategy <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </ButtonLink>
             <ButtonLink href="#demo" variant="secondary" size="lg" className="w-full sm:w-auto">

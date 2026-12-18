@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
+import { appHref } from "@/lib/site";
 import { Reveal } from "./Reveal";
 
 export function FinalCta() {
@@ -18,7 +19,7 @@ export function FinalCta() {
             wallet.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/studio" size="lg">
+            <ButtonLink href={appHref("/studio")} size="lg">
               Open the studio <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </ButtonLink>
             <ButtonLink href="#how" variant="secondary" size="lg">

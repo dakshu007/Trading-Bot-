@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Wordmark } from "@/components/shell/Logo";
 import { ButtonLink } from "@/components/ui/Button";
+import { appHref } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
 const LINKS = [
@@ -52,7 +53,7 @@ export function LandingNav() {
           <ButtonLink href="#how" variant="ghost" size="sm">
             See how it works
           </ButtonLink>
-          <ButtonLink href="/studio" size="sm">
+          <ButtonLink href={appHref("/studio")} size="sm">
             Open the studio <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </ButtonLink>
         </div>
@@ -82,7 +83,7 @@ export function LandingNav() {
               </li>
             ))}
           </ul>
-          <ButtonLink href="/studio" className="mt-3 w-full" size="lg">
+          <ButtonLink href={appHref("/studio")} className="mt-3 w-full" size="lg">
             Open the studio <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </ButtonLink>
         </div>

@@ -24,6 +24,12 @@ pnpm dev
 
 Open http://localhost:3000 — the landing page; **Open the studio** goes to `/studio`. `pnpm dev` builds and starts the Rust API on `127.0.0.1:8787` (release build) and the Next.js app on `:3000`. Configuration: copy `.env.example` to `.env` if you need to change ports or the data directory (all defaults are safe).
 
+## Landing page on GitHub Pages
+
+`scripts/build-pages.sh` exports the landing page alone as static files (`apps/web/out`), and
+`.github/workflows/pages.yml` publishes it. The studio itself needs the Rust API, so on Pages its
+buttons lead to a "Run it locally" section. One-time setup: repository **Settings → Pages → Source: GitHub Actions**.
+
 ## Commands
 | Command | What it does |
 |---|---|

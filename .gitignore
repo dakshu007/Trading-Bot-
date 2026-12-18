@@ -17,3 +17,4 @@ out/
 /apps/web/playwright-report/
 # OS
 .DS_Store
+/apps/web/out/
