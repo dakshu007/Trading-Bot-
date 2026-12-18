@@ -311,8 +311,8 @@ function BacktestCard() {
         <svg viewBox={`0 0 ${W} ${H1 + H2 + 14}`} className="h-auto w-full" role="img" aria-label="Synthetic example equity curve with a drawdown panel below; the last 30% is marked as out-of-sample.">
           <defs>
             <linearGradient id="bt-eq" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#7cdcff" stopOpacity="0.22" />
-              <stop offset="1" stopColor="#7cdcff" stopOpacity="0" />
+              <stop offset="0" stopColor="#ff8a4c" stopOpacity="0.22" />
+              <stop offset="1" stopColor="#ff8a4c" stopOpacity="0" />
             </linearGradient>
             <pattern id="bt-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1="0" y1="0" x2="0" y2="6" stroke="rgb(255 255 255 / 0.05)" strokeWidth="2" />
@@ -327,7 +327,7 @@ function BacktestCard() {
             <line key={f} x1="0" x2={W} y1={H1 * f} y2={H1 * f} stroke="rgb(255 255 255 / 0.04)" />
           ))}
           <path d={`${eqPath} L${W},${H1} L0,${H1} Z`} fill="url(#bt-eq)" />
-          <path d={eqPath} fill="none" stroke="#7cdcff" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d={eqPath} fill="none" stroke="#ff8a4c" strokeWidth="1.6" strokeLinejoin="round" />
           <g transform={`translate(0 ${H1 + 12})`}>
             <line x1="0" x2={W} y1="0" y2="0" stroke="rgb(255 255 255 / 0.1)" />
             <path d={ddPath} fill="rgb(242 85 90 / 0.22)" stroke="#f2555a" strokeWidth="1" strokeLinejoin="round" />
@@ -387,7 +387,7 @@ function OptimizeCard() {
                 key={i}
                 className={cn(
                   "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full",
-                  i === 6 ? "h-3.5 w-3.5 bg-accent shadow-[0_0_0_4px_rgb(124_220_255/0.18)]" : "h-2 w-2 bg-fg-subtle/70",
+                  i === 6 ? "h-3.5 w-3.5 bg-accent shadow-[0_0_0_4px_rgb(255_122_48/0.18)]" : "h-2 w-2 bg-fg-subtle/70",
                 )}
                 style={{ left: `${c * 100}%`, marginTop: `${((i * 37) % 5) * 5 - 10}px` }}
                 aria-hidden="true"

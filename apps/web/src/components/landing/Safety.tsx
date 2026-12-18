@@ -20,7 +20,7 @@ const STOPS = [
 export function Safety() {
   return (
     <section id="safety" className="relative overflow-hidden border-y border-line bg-bg-elevated/50" aria-labelledby="safety-title">
-      <div aria-hidden="true" className="pointer-events-none absolute right-[-200px] top-1/2 h-[600px] w-[600px] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(124_220_255/0.07),transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[-200px] top-1/2 h-[600px] w-[600px] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_122_48/0.07),transparent)]" />
       <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 gap-14 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
         <div>
           <Reveal>

@@ -140,7 +140,7 @@ export function HeroTerminal() {
       className="relative"
     >
       {/* Glow under the window */}
-      <div aria-hidden="true" className="absolute -inset-x-10 -top-10 bottom-0 -z-10 rounded-[40px] bg-[radial-gradient(60%_50%_at_50%_30%,rgb(124_220_255/0.16),transparent_70%)] blur-2xl" />
+      <div aria-hidden="true" className="absolute -inset-x-10 -top-10 bottom-0 -z-10 rounded-[40px] bg-[radial-gradient(60%_50%_at_50%_30%,rgb(255_122_48/0.16),transparent_70%)] blur-2xl" />
 
       <div className="overflow-hidden rounded-2xl border border-line-strong bg-[#0c0e11]/90 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(255_255_255/0.03)_inset] backdrop-blur-xl">
         {/* Window chrome */}
@@ -403,18 +403,18 @@ function Sparkline({ values }: { values: number[] }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="h-[92px] w-full" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="spark-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#7cdcff" stopOpacity="0.28" />
-            <stop offset="1" stopColor="#7cdcff" stopOpacity="0" />
+            <stop offset="0" stopColor="#ff8a4c" stopOpacity="0.28" />
+            <stop offset="1" stopColor="#ff8a4c" stopOpacity="0" />
           </linearGradient>
         </defs>
         <line x1="0" x2={W} y1={baseY} y2={baseY} stroke="rgb(255 255 255 / 0.12)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
         {area && <path d={area} fill="url(#spark-fill)" />}
-        <path d={line} fill="none" stroke="#7cdcff" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke="#ff8a4c" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
       {last && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e8f8ff] shadow-[0_0_0_5px_rgb(124_220_255/0.18)] transition-[left,top] duration-500"
+          className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ffe3d1] shadow-[0_0_0_5px_rgb(255_122_48/0.18)] transition-[left,top] duration-500"
           style={{ left: `calc(12px + (100% - 24px) * ${last[0] / W})`, top: `calc(28px + 92px * ${last[1] / H})` }}
         />
       )}

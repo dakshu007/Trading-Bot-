@@ -56,9 +56,9 @@ export function HowItWorks() {
         >
           <defs>
             <linearGradient id="how-line" x1="0" x2="900" y1="0" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#7cdcff" stopOpacity="0.15" />
-              <stop offset="0.5" stopColor="#7cdcff" stopOpacity="0.9" />
-              <stop offset="1" stopColor="#7cdcff" stopOpacity="0.15" />
+              <stop offset="0" stopColor="#ff8a4c" stopOpacity="0.15" />
+              <stop offset="0.5" stopColor="#ff8a4c" stopOpacity="0.9" />
+              <stop offset="1" stopColor="#ff8a4c" stopOpacity="0.15" />
             </linearGradient>
           </defs>
           <path d="M0 8 H900" stroke="rgb(255 255 255 / 0.08)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
@@ -99,7 +99,7 @@ export function HowItWorks() {
 function RuleTreeArt() {
   return (
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
-      <rect x="18" y="5" width="20" height="10" rx="3" stroke="#7cdcff" strokeWidth="1.4" />
+      <rect x="18" y="5" width="20" height="10" rx="3" stroke="#ff8a4c" strokeWidth="1.4" />
       <path d="M28 15v7M12 22h32M12 22v6M28 22v6M44 22v6" stroke="rgb(255 255 255 / 0.35)" strokeWidth="1.2" />
       <rect x="4" y="28" width="16" height="9" rx="2.5" fill="rgb(62 207 142 / 0.15)" stroke="#3ecf8e" strokeWidth="1.2" />
       <rect x="20" y="28" width="16" height="9" rx="2.5" fill="rgb(62 207 142 / 0.15)" stroke="#3ecf8e" strokeWidth="1.2" />
@@ -114,8 +114,8 @@ function ValidateArt() {
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
       <rect x="7" y="7" width="42" height="42" rx="8" stroke="rgb(255 255 255 / 0.25)" strokeWidth="1.2" />
       <path d="M14 18h16M14 25h24M14 32h12" stroke="rgb(255 255 255 / 0.3)" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="40" cy="38" r="9" fill="#0d0f12" stroke="#7cdcff" strokeWidth="1.4" />
-      <path d="m36 38 3 3 5-6" stroke="#7cdcff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="40" cy="38" r="9" fill="#0d0f12" stroke="#ff8a4c" strokeWidth="1.4" />
+      <path d="m36 38 3 3 5-6" stroke="#ff8a4c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -123,12 +123,12 @@ function ValidateArt() {
 function TimelineArt() {
   return (
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
-      <path d="M5 38 14 30l7 5 10-13 8 6 12-14" stroke="#7cdcff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 38 14 30l7 5 10-13 8 6 12-14" stroke="#ff8a4c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M5 38 14 30l7 5 10-13 8 6 12-14V50H5Z" fill="url(#tl-fill)" />
       <defs>
         <linearGradient id="tl-fill" x1="0" x2="0" y1="10" y2="50" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7cdcff" stopOpacity="0.25" />
-          <stop offset="1" stopColor="#7cdcff" stopOpacity="0" />
+          <stop stopColor="#ff8a4c" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#ff8a4c" stopOpacity="0" />
         </linearGradient>
       </defs>
       <circle cx="21" cy="35" r="2.4" fill="#3ecf8e" />
@@ -143,8 +143,8 @@ function ShieldArt() {
     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
       <path
         d="M28 6 46 12v14c0 11-7.6 19.4-18 24-10.4-4.6-18-13-18-24V12L28 6Z"
-        fill="rgb(124 220 255 / 0.08)"
-        stroke="#7cdcff"
+        fill="rgb(255 122 48 / 0.08)"
+        stroke="#ff8a4c"
         strokeWidth="1.4"
         strokeLinejoin="round"
       />

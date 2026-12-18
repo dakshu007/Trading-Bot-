@@ -34,7 +34,7 @@ export function SectionHeader({
         {eyebrow && (
           <p className="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent">{eyebrow}</p>
         )}
-        <Heading id={id} className="text-balance text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+        <Heading id={id} className="section-title text-balance text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
           {title}
         </Heading>
         {description && <p className="mt-3 text-pretty text-[15px] leading-relaxed text-fg-muted">{description}</p>}

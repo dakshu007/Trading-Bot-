@@ -201,3 +201,53 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * Landing theme ("ember"): warm black surfaces, an ember accent and condensed display type.
+ * Scoped to the landing page so the studio keeps its own accent. Unlayered rules here override
+ * Tailwind utilities on purpose (headings take the display face whatever their utility classes).
+ * ---------------------------------------------------------------------------------------------- */
+.theme-ember {
+  --color-bg: #080706;
+  --color-bg-elevated: #0d0b0a;
+  --color-surface: #12100e;
+  --color-surface-2: #181513;
+  --color-surface-3: #1f1b18;
+  --color-fg-muted: #ada6a0;
+  --color-fg-subtle: #746d67;
+  --color-accent: #ff7a30;
+  --color-accent-strong: #ff5a14;
+  --color-accent-soft: rgb(255 122 48 / 0.12);
+  --color-accent-fg: #1a0a02;
+  --logo-1: #ff5a14;
+  --logo-2: #ffe3d1;
+  --logo-dot: #ff8a4c;
+  --logo-ring: rgb(255 138 76 / 0.35);
+  background: var(--color-bg);
+  font-family: var(--font-archivo), var(--font-sans);
+}
+.theme-ember :is(h1, h2) {
+  font-family: var(--font-archivo), var(--font-sans);
+  font-variation-settings: "wdth" 74;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+.theme-ember .hero-display {
+  font-variation-settings: "wdth" 66;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+}
+.theme-ember .text-accent-gradient {
+  background-image: linear-gradient(100deg, #ffe3d1 0%, #ff8a4c 45%, #ff5a14 100%);
+}
+.theme-ember ::selection {
+  background: rgb(255 122 48 / 0.32);
+}
+.theme-ember .section-title {
+  font-size: clamp(34px, 3.9vw, 56px);
+  line-height: 1;
+}
+@keyframes ember-breathe {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; }
+}

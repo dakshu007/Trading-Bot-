@@ -21,15 +21,15 @@ export function LogoMark({ className, size = 28 }: { className?: string; size?: 
           <stop offset="1" stopColor="#14171c" />
         </linearGradient>
         <linearGradient id="lm-stroke" x1="6" y1="24" x2="26" y2="8" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#3fc1f2" />
-          <stop offset="1" stopColor="#e6f8ff" />
+          <stop style={{ stopColor: "var(--logo-1, #3fc1f2)" }} />
+          <stop offset="1" style={{ stopColor: "var(--logo-2, #e6f8ff)" }} />
         </linearGradient>
       </defs>
       <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" fill="url(#lm-frame)" stroke="rgb(255 255 255 / 0.12)" />
       <path d="M7 22.5 13 16.5l4 4 8-9" stroke="url(#lm-stroke)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M7 15.5 11 11.5" stroke="rgb(255 255 255 / 0.28)" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="25" cy="11.5" r="2.6" fill="#7cdcff" />
-      <circle cx="25" cy="11.5" r="4.6" stroke="rgb(124 220 255 / 0.35)" />
+      <circle cx="25" cy="11.5" r="2.6" style={{ fill: "var(--logo-dot, #7cdcff)" }} />
+      <circle cx="25" cy="11.5" r="4.6" style={{ stroke: "var(--logo-ring, rgb(124 220 255 / 0.35))" }} />
     </svg>
   );
 }
