@@ -81,3 +81,18 @@ test("integrations are off by default: live pages show an honest unavailable sta
   await expect(page.getByTestId("paper-start")).toBeDisabled();
   expect(posts).toHaveLength(0);
 });
+
+test("settings: integrations editor is honest and refuses a keyed source without a key", async ({ page }) => {
+  await page.goto("/settings");
+  const editor = page.getByTestId("integrations-editor");
+  await expect(editor).toBeVisible();
+  for (const id of ["switch-market", "switch-rpc", "switch-signer"]) await expect(page.getByTestId(id)).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByTestId("integrations-save")).toBeDisabled();
+  await page.getByTestId("switch-market").click();
+  await page.getByRole("radio", { name: "Demo key" }).click();
+  await expect(page.getByTestId("market-key")).toHaveAttribute("type", "password");
+  await expect(page.getByTestId("integrations-save")).toBeDisabled();
+  await expect(editor.getByText(/Paste an API key/)).toBeVisible();
+  await expect(editor.getByText(/Real-money execution: disabled/)).toBeVisible();
+  await expect(page.getByText(/not built yet/).first()).toBeVisible();
+});

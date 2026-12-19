@@ -26,11 +26,14 @@ Open http://localhost:3000 — the landing page; **Open the studio** goes to `/s
 
 ## Live data mode (free, opt-in)
 
+Either open **Settings → Integrations**, switch on what you want and press **Save & test**
+(no restart; saved for next time), or start with everything on:
+
 ```bash
 pnpm dev:live
 ```
 
-Turns on three free integrations — no keys, no sign-up:
+Three free integrations, no keys or sign-up needed:
 
 | Integration | What is real | What is not |
 |---|---|---|
@@ -41,6 +44,12 @@ Turns on three free integrations — no keys, no sign-up:
 | Live markets | Live paper session |
 |---|---|
 | ![Live markets](docs/screenshots/live-markets.png) | ![Live paper](docs/screenshots/live-paper.png) |
+
+Optional keys, entered in **Settings → Integrations**:
+- **CoinGecko API key** (free Demo or paid). It raises the market-data request budget, so there are fewer rate-limit pauses. It doesn't remove the provider's 30–80 s indexing delay. The CoinGecko endpoints aren't verified from the build machine; *Save & test* makes one real request and applies the key only if that request succeeds.
+- **Solana RPC URL** from any provider (it often contains a key). Read-only use only.
+
+Keys are checked before use and stored only on your computer in `.data/integrations.json` (owner-only, git-ignored). They are never sent back to the browser, logged, or given to an AI model. **Reset to startup flags** deletes them.
 
 Real-money trading stays disabled in every mode. Never paste a seed phrase or private key anywhere in this app.
 

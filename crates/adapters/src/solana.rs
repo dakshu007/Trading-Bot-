@@ -11,6 +11,8 @@ pub const DEVNET_GENESIS: &str = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 pub const MAINNET_GENESIS: &str = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 pub const TESTNET_GENESIS: &str = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
 pub const DEFAULT_DEVNET_RPC: &str = "https://api.devnet.solana.com";
+/// Public mainnet endpoint (rate-limited; read-only use only).
+pub const DEFAULT_MAINNET_RPC: &str = "https://api.mainnet-beta.solana.com";
 pub const TOKEN_PROGRAM: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 pub const TOKEN_2022_PROGRAM: &str = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 
@@ -94,7 +96,7 @@ impl SolanaRpc {
             .json(&body)
             .send()
             .await
-            .map_err(|e| AdapterError::Http(e.without_url().to_string()))?;
+            .map_err(|e| send_error(e, &self.url))?;
         let status = res.status();
         if status.as_u16() == 429 {
             return Err(AdapterError::ProviderRateLimited {

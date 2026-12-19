@@ -16,8 +16,18 @@ import { ago, duration, int, num, utcTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { DevnetRehearsal, LiveMarkets, LiveSource, NetworkView, Providers, SignerView, WalletView } from "@/lib/types-live";
 
+/** Fired after integrations change so every view (header badge, pages) refreshes at once. */
+export const INTEGRATIONS_CHANGED = "studio:integrations-changed";
+
 export function useProviders() {
-  return useApi<Providers>("/providers", { pollMs: 15_000 });
+  const r = useApi<Providers>("/providers", { pollMs: 15_000 });
+  const { reload } = r;
+  useEffect(() => {
+    const f = () => reload();
+    window.addEventListener(INTEGRATIONS_CHANGED, f);
+    return () => window.removeEventListener(INTEGRATIONS_CHANGED, f);
+  }, [reload]);
+  return r;
 }
 
 /** Accent banner used wherever real market data is shown. */

@@ -19,3 +19,11 @@
 - Live paper sessions are in memory only.
 - Venues remain `supported: false`. No swap transaction building exists; real-money trading remains disabled at config, API and signer.
 - Default `pnpm dev` is unchanged: no external calls.
+
+## Addendum 2026-12-19: switching from Settings
+At the owner's request, integrations can be turned on and keys entered from **Settings → Integrations**, with no restart.
+- Each change is applied all-or-nothing, after one real check per changed integration.
+- Settings are saved in `DATA_DIR/integrations.json` and override the startup flags until **Reset**.
+- Optional keyed market data: the CoinGecko onchain API (Demo or paid key), which serves the same GeckoTerminal data format under `/onchain` with a higher request budget.
+- The CoinGecko base URLs and header names could not be verified from the build environment (host not reachable). The save-time check verifies them on the owner's machine before anything is applied.
+- The Claude model key is shown as "not built yet": the real model adapter is a separate milestone.

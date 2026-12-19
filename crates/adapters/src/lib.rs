@@ -107,6 +107,25 @@ pub fn redact_url(url: &str) -> String {
     }
 }
 
+/// A send error in plain words, naming only the host (never the path or query, which may
+/// carry a key).
+pub(crate) fn send_error(e: reqwest::Error, url: &str) -> AdapterError {
+    let host = redact_url(url);
+    let host = host
+        .split("://")
+        .nth(1)
+        .unwrap_or(&host)
+        .trim_end_matches("/…");
+    let why = if e.is_timeout() {
+        "timed out".to_string()
+    } else if e.is_connect() || e.is_request() {
+        "could not connect (offline, DNS, firewall or proxy?)".to_string()
+    } else {
+        e.without_url().to_string()
+    };
+    AdapterError::Http(format!("{host}: {why}"))
+}
+
 /// Base58 Solana address check (32-byte key). Used before any address is
 /// placed in a URL path or RPC call.
 pub fn is_solana_address(s: &str) -> bool {

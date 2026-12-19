@@ -1175,7 +1175,7 @@ pub async fn portfolio(State(st): State<St>, Extension(ws): Extension<Ws>) -> Js
         }));
     }
     Json(
-        json!({"demo": sessions, "paper": live_paper, "paperAvailable": st.live.is_some(), "live": {"available": false, "reason": "Live trading is disabled in this build."}, "note": "Virtual balances only. Paper accounts are isolated per session and never touch real funds."}),
+        json!({"demo": sessions, "paper": live_paper, "paperAvailable": st.live().is_some(), "live": {"available": false, "reason": "Live trading is disabled in this build."}, "note": "Virtual balances only. Paper accounts are isolated per session and never touch real funds."}),
     )
 }
 

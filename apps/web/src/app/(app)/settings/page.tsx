@@ -3,7 +3,7 @@ import { useState } from "react";
 import { KeyRound, Lock, Moon, Sun } from "lucide-react";
 import { useApi } from "@/lib/hooks";
 import { PageHeader, PageBody, Panel, Field, inputClass } from "@/components/app/Page";
-import { ProviderStatusPanel } from "@/components/live/LiveBits";
+import { IntegrationsEditor, useIntegrations } from "@/components/live/IntegrationsEditor";
 import { ErrorState, LoadingBlock } from "@/components/app/States";
 import { Badge, Kbd } from "@/components/ui";
 import { KVWide, Mono, useLocalStorage } from "@/components/ops/common";
@@ -11,14 +11,14 @@ import { duration, int, shortHash, sol, utc } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { MetaResponse } from "@/lib/types-ops";
 
-function SecretRow({ name, configured, why }: { name: string; configured: boolean; why: string }) {
+function SecretRow({ name, configured, why, label }: { name: string; configured: boolean; why: string; label?: string }) {
   return (
     <li className="flex items-start justify-between gap-4 py-2.5">
       <div className="min-w-0">
         <Mono className="text-fg">{name}</Mono>
         <p className="mt-0.5 text-[12px] text-fg-muted">{why}</p>
       </div>
-      <Badge variant={configured ? "positive" : "neutral"}>{configured ? "configured" : "not configured"}</Badge>
+      <Badge variant={configured ? "positive" : "neutral"}>{label ?? (configured ? "configured" : "not configured")}</Badge>
     </li>
   );
 }
@@ -28,6 +28,7 @@ export default function SettingsPage() {
   const [profile, setProfile] = useLocalStorage<string>("studio.modelProfile", "balanced");
   const [tz, setTz] = useLocalStorage<string>("studio.timeDisplay", "utc");
   const [savedNote, setSavedNote] = useState<string | null>(null);
+  const integ = useIntegrations().data;
 
   if (loading && !data) return <LoadingBlock label="Loading settings…" />;
   const m = data;
@@ -85,7 +86,12 @@ export default function SettingsPage() {
                     ["Emergency stop", m.emergencyStop ? <Badge key="e" variant="negative">engaged</Badge> : "off"],
                     ["Engine", <Mono key="v">{m.engineVersion}</Mono>],
                     ["Execution adapter", "mock (simulated fills only)"],
-                    ["Signer", "mock (refuses live mode)"],
+                    [
+                      "Signer",
+                      integ?.devnetSigner.enabled
+                        ? "mock for paper & backtests · devnet test signer (test network only)"
+                        : "mock (refuses live mode)",
+                    ],
                   ]}
                 />
                 <p className="mt-3 text-[12px] text-fg-subtle">Mode is enforced by the server and the signer boundary; this page cannot change it. A single configuration flag never enables live trading.</p>
@@ -93,8 +99,8 @@ export default function SettingsPage() {
             )}
           </Panel>
 
-          <Panel title="Integrations" className="xl:col-span-2">
-            <ProviderStatusPanel />
+          <Panel title="Integrations" description="Live data, Solana connection and devnet signer. Apply keys here; no restart needed." className="xl:col-span-2">
+            <IntegrationsEditor />
           </Panel>
 
           <Panel title="Market data">
@@ -190,14 +196,48 @@ export default function SettingsPage() {
           >
             {m && (
               <ul className={cn("divide-y divide-line")}>
-                <SecretRow name="ANTHROPIC_API_KEY" configured={m.models.provider !== "mock"} why={m.models.provider === "mock" ? "Model provider is the local mock; no key is used." : "Configured on the server."} />
-                <SecretRow name="MARKET_DATA_API_KEY" configured={false} why="Market data provider is the synthetic fixture." />
-                <SecretRow name="SOLANA_RPC_URL" configured={false} why="No RPC is used; nothing is broadcast." />
-                <SecretRow name="Wallet signer" configured={false} why="Mock signer only. This app never asks for a seed phrase or private key." />
+                <SecretRow
+                  name="Claude API key"
+                  configured={m.models.provider !== "mock"}
+                  label={m.models.provider === "mock" ? "not built yet" : undefined}
+                  why={m.models.provider === "mock" ? "The assistant uses the local mock. The real Claude adapter is the next integration; its key field will appear under Integrations." : "Configured on the server."}
+                />
+                <SecretRow
+                  name="Market data API key"
+                  configured={!!integ?.marketData.keySet}
+                  label={integ?.marketData.keySet ? "saved" : integ?.marketData.enabled ? "not needed" : "not configured"}
+                  why={
+                    integ?.marketData.keySet
+                      ? `${integ.marketData.planLabel}. Stored on this computer only.`
+                      : integ?.marketData.enabled
+                        ? "Using the free GeckoTerminal API, which takes no key. Add a CoinGecko key in Integrations for a higher request budget."
+                        : "Live market data is off; the app uses the synthetic demo dataset."
+                  }
+                />
+                <SecretRow
+                  name="Solana RPC endpoint"
+                  configured={!!integ?.solanaRpc.enabled}
+                  label={!integ?.solanaRpc.enabled ? "off" : integ.solanaRpc.custom ? "custom URL saved" : "public endpoint"}
+                  why={
+                    integ?.solanaRpc.enabled
+                      ? `${integ.solanaRpc.endpoint ?? ""} · read-only: balances and network status; nothing is ever broadcast on mainnet.`
+                      : "Off: wallet watch and network status are unavailable."
+                  }
+                />
+                <SecretRow
+                  name="Wallet signer"
+                  configured={!!integ?.devnetSigner.enabled}
+                  label={integ?.devnetSigner.enabled ? "devnet test key" : "mock only"}
+                  why={
+                    integ?.devnetSigner.enabled
+                      ? "A throwaway key created on this computer, devnet only. No mainnet signer exists; this app never asks for a seed phrase or private key."
+                      : "Mock signer only. This app never asks for a seed phrase or private key."
+                  }
+                />
               </ul>
             )}
             <p className="mt-3 text-[12px] text-fg-subtle">
-              The browser uses a local development API token (<Kbd>NEXT_PUBLIC_STUDIO_TOKEN</Kbd>, default <Mono>dev-local-token</Mono>) that only scopes requests to the demo workspace. It is not a secret and grants no trading authority. Configure real credentials in an untracked server-side env file during the integration milestone.
+              The browser uses a local development API token (<Kbd>NEXT_PUBLIC_STUDIO_TOKEN</Kbd>, default <Mono>dev-local-token</Mono>) that only scopes requests to the demo workspace. It is not a secret and grants no trading authority. Keys entered under Integrations are stored only on this computer and are never sent back to the browser.
             </p>
           </Panel>
         </div>

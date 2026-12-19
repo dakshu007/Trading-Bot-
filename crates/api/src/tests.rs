@@ -566,7 +566,7 @@ async fn assistant_streams_validated_proposal() {
 #[tokio::test]
 async fn integrations_are_off_by_default() {
     let st = test_app(None);
-    assert!(st.live.is_none() && st.rpc.is_none() && st.signer.is_none());
+    assert!(st.live().is_none() && st.rpc().is_none() && st.signer().is_none());
     let (s, v) = call(&st, "GET", "/v1/providers", Some("tok-a"), None).await;
     assert_eq!(s, StatusCode::OK);
     assert_eq!(v["marketData"]["configured"], false);
@@ -698,3 +698,183 @@ fn config_refuses_mainnet_or_real_execution_providers() {
 }
 
 static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+async fn call_with(
+    st: &St,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: Option<Value>,
+) -> (StatusCode, String) {
+    let mut b = HttpRequest::builder()
+        .method(method)
+        .uri(uri)
+        .header("authorization", "Bearer tok-a");
+    for (k, v) in headers {
+        b = b.header(*k, *v);
+    }
+    let req = match body {
+        Some(v) => b
+            .header("content-type", "application/json")
+            .body(Body::from(v.to_string()))
+            .unwrap(),
+        None => b.body(Body::empty()).unwrap(),
+    };
+    let resp = router(st.clone()).oneshot(req).await.unwrap();
+    let status = resp.status();
+    let bytes = resp.into_body().collect().await.unwrap().to_bytes();
+    (status, String::from_utf8_lossy(&bytes).into_owned())
+}
+
+fn fresh_dir(tag: &str) -> std::path::PathBuf {
+    let dir =
+        std::env::temp_dir().join(format!("studio-{tag}-{}-{}", std::process::id(), now_ms()));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+#[tokio::test]
+async fn integration_settings_validate_and_refuse_foreign_origins() {
+    let st = test_app(None);
+    let (s, body) = call_with(&st, "GET", "/v1/integrations", &[], None).await;
+    assert_eq!(s, StatusCode::OK);
+    let v: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(v["origin"], "startup");
+    assert_eq!(v["marketData"]["enabled"], false);
+    assert_eq!(v["realMoney"]["available"], false);
+
+    // A web page on another origin cannot change integrations.
+    let (s, body) = call_with(
+        &st,
+        "PUT",
+        "/v1/integrations",
+        &[("origin", "https://evil.example")],
+        Some(json!({"devnetSigner": {"enabled": false}})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::FORBIDDEN, "{body}");
+    assert!(body.contains("origin_not_allowed"));
+
+    // Keyed plans need a key; malformed keys are refused without being echoed.
+    let (s, body) = call_with(
+        &st,
+        "PUT",
+        "/v1/integrations",
+        &[("origin", "http://localhost:3000")],
+        Some(json!({"marketData": {"enabled": true, "plan": "coingecko-demo"}})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    assert!(body.contains("api_key_required"));
+    let (s, body) = call_with(
+        &st,
+        "PUT",
+        "/v1/integrations",
+        &[],
+        Some(json!({"marketData": {"enabled": true, "plan": "coingecko-demo", "apiKey": "bad key <script>"}})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    assert!(body.contains("invalid_api_key") && !body.contains("<script>"));
+
+    // Plain-http RPC endpoints are refused; unknown fields are refused.
+    let (s, _) = call_with(
+        &st,
+        "PUT",
+        "/v1/integrations",
+        &[],
+        Some(json!({"solanaRpc": {"enabled": true, "url": "http://rpc.example.com"}})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    let (s, _) = call_with(
+        &st,
+        "PUT",
+        "/v1/integrations",
+        &[],
+        Some(json!({"liveTrading": {"enabled": true}})),
+    )
+    .await;
+    assert!(s.is_client_error());
+    assert!(st.live().is_none() && st.rpc().is_none() && st.signer().is_none());
+}
+
+#[tokio::test]
+async fn saved_integration_secrets_never_leave_the_server() {
+    let dir = fresh_dir("integ");
+    let key = "CG-SECRETKEY1234567890";
+    let rpc = "https://rpc.example.invalid/v1?api-key=RPCSECRET999";
+    std::fs::write(
+        dir.join("integrations.json"),
+        json!({
+            "version": 1,
+            "marketData": {"enabled": true, "plan": "coingecko-demo", "apiKey": key},
+            "solanaRpc": {"enabled": true, "url": rpc},
+            "devnetSigner": {"enabled": false},
+            "updatedMs": 1
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let st = test_app(Some(dir.clone()));
+    // Saved settings win over startup flags (which are all off here).
+    let live = st.live().expect("market data from saved settings");
+    assert_eq!(
+        live.gecko.plan(),
+        studio_adapters::gecko::Plan::CoingeckoDemo
+    );
+    assert!(live.gecko.has_key());
+    assert!(st.rpc().is_some());
+
+    for uri in ["/v1/integrations", "/v1/providers", "/v1/audit"] {
+        let (s, body) = call_with(&st, "GET", uri, &[], None).await;
+        assert_eq!(s, StatusCode::OK, "{uri}: {body}");
+        assert!(
+            !body.contains("SECRETKEY") && !body.contains("RPCSECRET"),
+            "{uri} leaked a secret: {body}"
+        );
+    }
+    let (_, body) = call_with(&st, "GET", "/v1/integrations", &[], None).await;
+    let v: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(v["origin"], "settings");
+    assert_eq!(v["marketData"]["keySet"], true);
+    assert_eq!(v["solanaRpc"]["custom"], true);
+    assert_eq!(v["solanaRpc"]["endpoint"], "https://rpc.example.invalid/…");
+
+    // Turning things off needs no network check; the file is rewritten owner-only and the
+    // stored key is kept (absent apiKey = keep), but never echoed.
+    let (s, body) = call_with(
+        &st,
+        "PUT",
+        "/v1/integrations",
+        &[("origin", "http://127.0.0.1:3000")],
+        Some(json!({"marketData": {"enabled": false}, "solanaRpc": {"enabled": false}})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{body}");
+    assert!(!body.contains("SECRETKEY") && !body.contains("RPCSECRET"));
+    let v: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(v["applied"], true);
+    assert!(st.live().is_none() && st.rpc().is_none());
+    let saved = std::fs::read_to_string(dir.join("integrations.json")).unwrap();
+    assert!(saved.contains(key), "key kept for re-enabling");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(dir.join("integrations.json"))
+            .unwrap()
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o600);
+    }
+    let (_, audit) = call_with(&st, "GET", "/v1/audit", &[], None).await;
+    assert!(audit.contains("integrations.update") && !audit.contains("SECRETKEY"));
+
+    // Reset deletes the saved file (and with it the key) and returns to startup flags.
+    let (s, body) = call_with(&st, "DELETE", "/v1/integrations", &[], None).await;
+    assert_eq!(s, StatusCode::OK, "{body}");
+    assert!(!dir.join("integrations.json").exists());
+    let v: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(v["origin"], "startup");
+    let _ = std::fs::remove_dir_all(&dir);
+}

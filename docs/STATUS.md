@@ -3,6 +3,7 @@
 **Build:** local demo, Milestones A + B complete, most of C, mock-only D, partial E, first V1.1 integrations (opt-in). Real trading disabled.
 
 - `pnpm dev` (default): offline, synthetic data only, no external calls.
+- **Settings → Integrations** (opt-in, no restart): the same integrations, switchable at runtime with optional CoinGecko key / custom RPC URL; each change verified against the real service before it applies. Live-verified here: GeckoTerminal, mainnet RPC, devnet signer. CoinGecko keyed endpoints: NOT_RUN (host unreachable from the build environment); a failed check changes nothing.
 - `pnpm dev:live` (opt-in): real Solana trades from the free GeckoTerminal API feed **Live paper** sessions (simulated fills, virtual funds); read-only Solana RPC (network status, watch any public address); a **devnet-only** sandbox signer for a sign → send → confirm rehearsal. See [ADR 0006](decisions/0006-free-live-integrations.md).
 
 ## Verified commands (this session, clean results)
@@ -10,10 +11,10 @@
 |---|---|
 | `cargo fmt --all --check` | pass |
 | `cargo clippy --workspace --all-targets -- -D warnings` | pass |
-| `cargo test --workspace` | **80 passed, 0 failed, 3 ignored** (ignored = network contract tests, run manually) |
+| `cargo test --workspace` | **83 passed, 0 failed, 3 ignored** (ignored = network contract tests, run manually) |
 | `pnpm --filter @studio/web typecheck` | pass |
 | `pnpm --filter @studio/web build` (inside `pnpm e2e`) | pass |
-| `pnpm e2e` (Playwright, production build, desktop + Pixel 7) | **30 passed, 0 failed** |
+| `pnpm e2e` (Playwright, production build, desktop + Pixel 7) | **31 passed, 0 failed** |
 | `pnpm evals` | mock 60/60, 0 hard failures (plumbing only — not model quality) |
 | `pnpm bench` | ran; results in [BENCHMARKS.md](BENCHMARKS.md) |
 | network contract tests (`cargo test -p studio-adapters -- --ignored`) | run manually 2026-12-19: GeckoTerminal trending ✔ (later runs hit HTTP 429 from the shared cloud IP); devnet read ✔; devnet `simulateTransaction` accepted our signature and rejected a tampered one ✔ |

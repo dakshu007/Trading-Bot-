@@ -30,9 +30,6 @@ use studio_engine::{Engine, RunConfig};
 use studio_market_data::live::{self as ml, LivePool, PoolFeed};
 use studio_strategy::{compile, CompileContext};
 
-/// Poll cadence: one request every 8 s (7.5/min) leaves headroom under the
-/// shared 10/min budget for explorer refreshes and searches.
-const POLL_EVERY_MS: u64 = 8_000;
 /// Every Nth poll re-anchors reserve estimates from pool snapshots.
 const REANCHOR_EVERY: u64 = 15;
 const MAX_POOLS_PER_SESSION: usize = 3;
@@ -62,6 +59,20 @@ pub struct HubStatus {
 }
 
 impl LiveHub {
+    pub fn new(gecko: GeckoClient) -> Self {
+        LiveHub {
+            gecko,
+            explorer: Mutex::new(None),
+            status: Mutex::new(Default::default()),
+            backoff_until_ms: Default::default(),
+        }
+    }
+
+    /// Trades-poll cadence: about 75% of the request budget, never faster than every 2.5 s.
+    pub fn poll_every_ms(&self) -> u64 {
+        (60_000 * 4 / (self.gecko.limiter.max().max(1) as u64 * 3)).max(2_500)
+    }
+
     fn ok(&self) {
         let mut s = self.status.lock().unwrap();
         s.polls += 1;
@@ -366,12 +377,15 @@ fn active_pools(sessions: &[Arc<Mutex<PaperSession>>]) -> Vec<String> {
 /// polling over the union of subscribed pools plus periodic reserve
 /// re-anchoring. Network I/O happens outside every lock.
 pub fn spawn_poller(st: St) {
-    let Some(hub) = st.live.clone() else { return };
     tokio::spawn(async move {
-        let mut iv = tokio::time::interval(std::time::Duration::from_millis(POLL_EVERY_MS));
         let (mut rr, mut tick) = (0usize, 0u64);
         loop {
-            iv.tick().await;
+            // The hub is re-read every round: Settings can switch providers or keys at runtime.
+            let Some(hub) = st.live() else {
+                tokio::time::sleep(std::time::Duration::from_millis(2_000)).await;
+                continue;
+            };
+            tokio::time::sleep(std::time::Duration::from_millis(hub.poll_every_ms())).await;
             if now_ms()
                 < hub
                     .backoff_until_ms
@@ -429,11 +443,11 @@ pub fn spawn_poller(st: St) {
 }
 
 fn require_hub(st: &St) -> ApiResult<Arc<LiveHub>> {
-    st.live.clone().ok_or_else(|| {
+    st.live().ok_or_else(|| {
         ApiError::new(
             StatusCode::SERVICE_UNAVAILABLE,
             "live_data_unavailable",
-            "Live market data is not configured. Start the API with MARKET_DATA_PROVIDER=geckoterminal (pnpm dev:live).",
+            "Live market data is off. Turn it on in Settings → Integrations (or start with pnpm dev:live).",
         )
     })
 }
@@ -657,24 +671,24 @@ fn finish_create(st: &St, ws: &Ws, mut sess: PaperSession, id: String) -> Value 
 // ------------------------------------------------------------------ routes
 
 pub async fn providers(State(st): State<St>) -> Json<Value> {
-    let market = match &st.live {
+    let market = match st.live() {
         Some(h) => {
             let s = h.status.lock().unwrap().clone();
-            json!({"provider": "geckoterminal", "configured": true, "endpoint": h.gecko.endpoint_redacted(),
+            json!({"provider": "geckoterminal", "plan": h.gecko.plan(), "planLabel": h.gecko.plan().label(), "keySet": h.gecko.has_key(), "configured": true, "endpoint": h.gecko.endpoint_redacted(),
                    "attribution": ml::ATTRIBUTION, "rateLimitPerMin": h.gecko.limiter.max(), "usedLastMin": h.gecko.limiter.used(), "status": s,
-                   "note": "Free public API, no key. Real trades; reserves estimated; fills simulated."})
+                   "note": if h.gecko.has_key() { "Keyed CoinGecko plan (higher request budget). Real trades; reserves estimated; fills simulated." } else { "Free public API, no key. Real trades; reserves estimated; fills simulated." }})
         }
         None => {
             json!({"provider": "fixture", "configured": false, "note": "Synthetic fixture only. Set MARKET_DATA_PROVIDER=geckoterminal for live data."})
         }
     };
-    let rpc = match &st.rpc {
+    let rpc = match st.rpc() {
         Some(r) => json!({"configured": true, "endpoint": r.url_redacted(), "access": "read-only"}),
         None => {
             json!({"configured": false, "note": "Set SOLANA_RPC_URL for read-only network status and wallet watch."})
         }
     };
-    let signer = match &st.signer {
+    let signer = match st.signer() {
         Some(s) => {
             json!({"provider": "devnet-sandbox", "configured": true, "cluster": "devnet", "publicKey": s.signer.pubkey(), "endpoint": s.rpc.url_redacted(),
                           "policy": "Memo program only · sandbox key pays fees · no transfers · devnet genesis verified before every signature"})
@@ -825,7 +839,7 @@ pub async fn live_variant(
 }
 
 pub async fn wallet(State(st): State<St>, Path(address): Path<String>) -> ApiResult<Json<Value>> {
-    let rpc = st.rpc.clone().ok_or_else(|| {
+    let rpc = st.rpc().ok_or_else(|| {
         ApiError::new(
             StatusCode::SERVICE_UNAVAILABLE,
             "rpc_unavailable",
@@ -846,7 +860,7 @@ pub async fn wallet(State(st): State<St>, Path(address): Path<String>) -> ApiRes
 }
 
 pub async fn network(State(st): State<St>) -> ApiResult<Json<Value>> {
-    let rpc = st.rpc.clone().ok_or_else(|| {
+    let rpc = st.rpc().ok_or_else(|| {
         ApiError::new(
             StatusCode::SERVICE_UNAVAILABLE,
             "rpc_unavailable",
@@ -865,7 +879,7 @@ pub async fn network(State(st): State<St>) -> ApiResult<Json<Value>> {
 }
 
 fn require_signer(st: &St) -> ApiResult<Arc<SignerState>> {
-    st.signer.clone().ok_or_else(|| {
+    st.signer().ok_or_else(|| {
         ApiError::new(StatusCode::SERVICE_UNAVAILABLE, "signer_unavailable", "The devnet sandbox signer is not configured. Start the API with SIGNER_PROVIDER=devnet-sandbox (pnpm dev:live).")
     })
 }

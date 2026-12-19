@@ -148,3 +148,21 @@ export interface DevnetRehearsal {
     steps: RehearsalStep[];
   };
 }
+
+export type MarketPlan = "public" | "coingecko-demo" | "coingecko-pro";
+
+/** GET/PUT /v1/integrations. Secrets are never included: only whether they are set. */
+export interface IntegrationsView {
+  origin: "settings" | "startup";
+  persisted: boolean;
+  file: string | null;
+  updatedMs: number | null;
+  marketData: { enabled: boolean; plan: MarketPlan; planLabel: string; keySet: boolean; endpoint: string | null; rateLimitPerMin: number | null; pollEveryMs: number | null };
+  solanaRpc: { enabled: boolean; custom: boolean; endpoint: string | null };
+  devnetSigner: { enabled: boolean; publicKey: string | null; cluster: string };
+  plans: { id: MarketPlan; label: string; needsKey: boolean; rateLimitPerMin: number }[];
+  modelProvider: { available: boolean; note: string };
+  realMoney: { available: boolean; note: string };
+  applied?: boolean;
+  checks?: { item: "marketData" | "solanaRpc" | "devnetSigner"; ok: boolean; message: string }[];
+}

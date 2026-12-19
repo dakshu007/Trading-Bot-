@@ -327,6 +327,13 @@ impl DevnetSigner {
     }
 
     /// In-memory key (tests only; never persisted).
+    /// A random throwaway key that is never written to disk (in-memory mode).
+    pub fn random_ephemeral() -> Result<Self, String> {
+        let mut seed = [0u8; 32];
+        getrandom::fill(&mut seed).map_err(|e| format!("rng: {e}"))?;
+        Ok(Self::ephemeral(seed))
+    }
+
     pub fn ephemeral(seed: [u8; 32]) -> Self {
         DevnetSigner {
             key: SigningKey::from_bytes(&seed),
