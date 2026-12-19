@@ -67,3 +67,17 @@ for (const path of ["/markets", "/backtests", "/paper", "/optimize", "/deploymen
     expect(errors).toEqual([]);
   });
 }
+
+test("integrations are off by default: live pages show an honest unavailable state", async ({ page, request }) => {
+  const providers = await (await request.get("/api/v1/providers", { headers: H })).json();
+  expect(providers.marketData.configured).toBe(false);
+  await page.goto("/markets/live");
+  await expect(page.getByText(/Live market data is off/)).toBeVisible();
+  // Choosing "Live paper" must not submit the session form (it used to, as a default submit button).
+  const posts: string[] = [];
+  page.on("request", (r) => { if (r.method() === "POST" && r.url().includes("/paper/sessions")) posts.push(r.url()); });
+  await page.goto("/paper");
+  await page.getByRole("radio", { name: /Live paper/ }).click();
+  await expect(page.getByTestId("paper-start")).toBeDisabled();
+  expect(posts).toHaveLength(0);
+});

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, CircleStop, OctagonX, Pause, Play, Radio, Undo2 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
+import { LiveNotice, LiveSourceBar } from "@/components/live/LiveBits";
+import type { LiveSource } from "@/lib/types-live";
 import { PageHeader, PageBody, SyntheticNotice, Panel, Stat, KV, Segmented, Table, th, td } from "@/components/app/Page";
 import { LineChart } from "@/components/app/Charts";
 import { Dialog } from "@/components/app/Dialog";
@@ -68,6 +70,7 @@ export default function PaperSessionPage({ params }: { params: Promise<{ id: str
   const pnl = toBig(s.account.equityAtomic) - toBig(s.account.initialAtomic);
   const replayClock = s.source.replayClockMs;
   const warming = replayClock < s.warmupEndMs;
+  const liveSrc = s.source.kind === "live_paper" ? (s.source as unknown as LiveSource) : null;
 
   return (
     <>
@@ -91,16 +94,23 @@ export default function PaperSessionPage({ params }: { params: Promise<{ id: str
         actions={
           <>
             <SessionStatusBadge status={s.status} />
-            <Badge variant="demo" data-testid="mode-label">
+            <Badge variant={liveSrc ? "accent" : "demo"} data-testid="mode-label">
               <Radio className="size-3" aria-hidden /> {s.modeLabel}
             </Badge>
           </>
         }
       />
       <PageBody>
-        <SyntheticNotice>
-          This session replays a <strong>recorded synthetic fixture</strong> ({s.source.datasetId}) at {s.speed}× speed. It is a demo replay, not live paper trading: no live market data is connected, and fills are simulated against the fixture&apos;s pool state.
-        </SyntheticNotice>
+        {liveSrc ? (
+          <LiveNotice>
+            This session watches <strong>real Solana trades</strong> in real time. Every order, fill and position below is <strong>simulated</strong> with virtual funds against estimated pool reserves; nothing is sent to a wallet, RPC or exchange. Paper results do not predict live results.
+          </LiveNotice>
+        ) : (
+          <SyntheticNotice>
+            This session replays a <strong>recorded synthetic fixture</strong> ({s.source.datasetId}) at {s.speed}× speed. It is a demo replay, not live paper trading: no live market data is connected, and fills are simulated against the fixture&apos;s pool state.
+          </SyntheticNotice>
+        )}
+        {liveSrc && <LiveSourceBar source={liveSrc} warmupEndMs={s.warmupEndMs} />}
 
         {/* Source / clock / controls bar */}
         <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface/60 p-4 lg:flex-row lg:items-center lg:justify-between">
@@ -110,7 +120,7 @@ export default function PaperSessionPage({ params }: { params: Promise<{ id: str
                 Source: <span className="text-fg">{s.source.label}</span>
               </span>
               <span className="text-fg-muted" aria-live="polite">
-                Replay clock: <span className="tabular font-mono text-fg">{utc(replayClock)} UTC</span>
+                {liveSrc ? "Engine clock" : "Replay clock"}: <span className="tabular font-mono text-fg">{utc(replayClock)} UTC</span>
               </span>
               <span className="text-fg-muted">
                 Last event: <span className="tabular font-mono">{utcTime(s.source.lastEventMs)}</span>
@@ -125,7 +135,7 @@ export default function PaperSessionPage({ params }: { params: Promise<{ id: str
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Segmented label="Replay speed" value={s.speed} onChange={(v) => act("set_speed", { speed: v })} options={SPEEDS.map((x) => ({ value: x, label: `${x}×` }))} />
+            {!liveSrc && <Segmented label="Replay speed" value={s.speed} onChange={(v) => act("set_speed", { speed: v })} options={SPEEDS.map((x) => ({ value: x, label: `${x}×` }))} />}
             {s.status === "paused" ? (
               <Button size="sm" variant="secondary" onClick={() => act("resume")} disabled={done || !!busy || s.stop.emergency} title={s.stop.emergency ? "Release the workspace emergency stop first" : undefined}>
                 <Play className="size-4" aria-hidden /> Resume
@@ -193,13 +203,13 @@ export default function PaperSessionPage({ params }: { params: Promise<{ id: str
 
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">
-            <Panel title="Virtual equity (SOL)" description="Cash + reserved + open positions marked at pool spot price, sampled each replay minute." actions={<Badge variant="demo">Simulated</Badge>}>
+            <Panel title="Virtual equity (SOL)" description={`Cash + reserved + open positions marked at pool spot price, sampled ${liveSrc ? "every 15 s" : "each replay minute"}.`} actions={<Badge variant="demo">Simulated</Badge>}>
               <LineChart
                 data={equity}
                 baseline={solNum(s.account.initialAtomic)}
                 format={(v) => num(v, 3)}
                 formatT={(t) => utcTime(t).slice(0, 5)}
-                summary={`Virtual equity over the replay: from ${sol(s.account.initialAtomic, 2)} to ${sol(s.account.equityAtomic, 3)}. Synthetic data.`}
+                summary={`Virtual equity over the session: from ${sol(s.account.initialAtomic, 2)} to ${sol(s.account.equityAtomic, 3)}. ${liveSrc ? "Real market data, simulated fills." : "Synthetic data."}`}
                 height={200}
               />
             </Panel>

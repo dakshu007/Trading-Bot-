@@ -39,7 +39,7 @@ export function ErrorState({ error, retry, className }: { error: ApiError | Erro
         {(error as ApiError).code && !offline && <p className="mt-1 font-mono text-[11px] text-fg-subtle">{(error as ApiError).code}{(error as ApiError).requestId ? ` · ${(error as ApiError).requestId}` : ""}</p>}
       </div>
       {retry && (
-        <button onClick={retry} className="rounded-md px-2 py-1 text-[13px] text-fg-muted hover:bg-white/5 hover:text-fg">
+        <button type="button" onClick={retry} className="rounded-md px-2 py-1 text-[13px] text-fg-muted hover:bg-white/5 hover:text-fg">
           Retry
         </button>
       )}

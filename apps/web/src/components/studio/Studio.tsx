@@ -315,7 +315,7 @@ export function Studio() {
       {/* Mobile tabs */}
       <div className="flex border-b border-line lg:hidden" role="tablist" aria-label="Studio panes">
         {tabs.map((t) => (
-          <button
+          <button type="button"
             key={t.id}
             role="tab"
             aria-selected={tab === t.id}

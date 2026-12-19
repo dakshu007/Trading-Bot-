@@ -10,6 +10,7 @@ members = [
   "crates/ledger",
   "crates/engine",
   "crates/ai",
+  "crates/adapters",
   "crates/api",
   "crates/bench",
 ]
@@ -43,6 +44,7 @@ studio-simulator = { path = "crates/simulator" }
 studio-ledger = { path = "crates/ledger" }
 studio-engine = { path = "crates/engine" }
 studio-ai = { path = "crates/ai" }
+studio-adapters = { path = "crates/adapters" }
 
 [profile.release]
 opt-level = 3

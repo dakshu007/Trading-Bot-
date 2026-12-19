@@ -2,7 +2,7 @@
 
 Describe a trading idea in plain words → get explicit, editable rules → replay them on a deterministic engine → paper-trade them on a virtual account — while an independent risk engine keeps veto power over every order.
 
-> **Demo build.** Solana-spot *model*, synthetic data only, mock AI, mock execution. **Real-money trading is disabled** and refused at the API and the signer. Simulated results are not predictions of live performance.
+> **Demo build.** Solana-spot *model*, mock AI, simulated execution. Synthetic data by default; real market data only when you opt in with `pnpm dev:live`. **Real-money trading is disabled** and refused at the API and the signer. Simulated results are not predictions of live performance.
 
 ![Landing page](docs/screenshots/landing.png)
 
@@ -24,6 +24,26 @@ pnpm dev
 
 Open http://localhost:3000 — the landing page; **Open the studio** goes to `/studio`. `pnpm dev` builds and starts the Rust API on `127.0.0.1:8787` (release build) and the Next.js app on `:3000`. Configuration: copy `.env.example` to `.env` if you need to change ports or the data directory (all defaults are safe).
 
+## Live data mode (free, opt-in)
+
+```bash
+pnpm dev:live
+```
+
+Turns on three free integrations — no keys, no sign-up:
+
+| Integration | What is real | What is not |
+|---|---|---|
+| **Live market data** (GeckoTerminal public API) | Real Solana pools and trades on `/markets/live`; **Live paper** sessions run the same engine and risk checks on them | Fills are simulated against estimated reserves; virtual funds; data arrives 30–80 s late; free API is rate-limited |
+| **Solana RPC** (public mainnet endpoint, read-only) | Network status; watch any public address (SOL + token balances) in **Portfolio → Wallet**; Phantom connect reads your address only | Never signs or sends anything on mainnet |
+| **Devnet sandbox signer** | A real sign → send → confirm on Solana **devnet** (test network, worthless SOL) from **Deployments**, after a rehearsal | Memo-only transactions; refuses mainnet by genesis hash. Fund the address shown with free devnet SOL at https://faucet.solana.com |
+
+| Live markets | Live paper session |
+|---|---|
+| ![Live markets](docs/screenshots/live-markets.png) | ![Live paper](docs/screenshots/live-paper.png) |
+
+Real-money trading stays disabled in every mode. Never paste a seed phrase or private key anywhere in this app.
+
 ## Landing page on GitHub Pages
 
 `scripts/build-pages.sh` exports the landing page alone as static files (`apps/web/out`), and
@@ -33,7 +53,8 @@ buttons lead to a "Run it locally" section. One-time setup: repository **Setting
 ## Commands
 | Command | What it does |
 |---|---|
-| `pnpm dev` | API + web app for local use |
+| `pnpm dev` | API + web app for local use (offline, synthetic data) |
+| `pnpm dev:live` | Same, with free live market data, read-only Solana RPC and the devnet sandbox signer |
 | `pnpm test` | All Rust tests (unit + API integration) + web typecheck |
 | `pnpm lint` | `cargo clippy -D warnings` + TypeScript strict check |
 | `pnpm e2e` | Production web build + in-memory API + Playwright browser journeys |
@@ -46,7 +67,8 @@ buttons lead to a "Run it locally" section. One-time setup: repository **Setting
 - **Backtesting Lab** — replay any version over the fixture with selectable cost profile, capital, seed, delay and failure overrides; equity, drawdown, distribution, in-/out-of-sample split, trades, orders, decision traces with rule-by-rule evidence, export.
 - **Demo paper trading** — virtual account replaying the recorded fixture at 10–600× through the same engine; pause entries, resume, stop, request closure; live decision timeline. Labelled *Demo replay*.
 - **Optimization Lab** — bounded parameter grids, train/validation selection, one-shot held-out evaluation, save a candidate as a new draft version (never auto-deployed).
-- **Deployment Center** — rehearsal review of an exact revision, budget and limits; live activation always refused.
+- **Live paper (opt-in)** — pick up to 3 real Solana pools; one click creates a live-data version of a strategy (new immutable version); feed lag, poll health, gaps and warm-up shown live.
+- **Deployment Center** — rehearsal review of an exact revision, budget and limits; devnet signing rehearsal (opt-in); live activation always refused.
 - **Markets, Portfolio, Trades, Operations, Model Lab, Settings**, and a persistent workspace **Emergency stop** in the header (durable across restarts).
 
 ## Architecture
@@ -61,6 +83,7 @@ crates/simulator    cost profiles, delayed constant-product fills, failures
 crates/ledger       double-entry, hash-chained virtual ledger
 crates/engine       event loop shared by replay/paper, metrics, optimizer
 crates/ai           model interface, routing, mock provider, prompts, eval harness
+crates/adapters     GeckoTerminal client, read-only Solana RPC, devnet sandbox signer
 crates/api          Axum control API, JSONL journal, jobs, demo sessions
 crates/bench        seed / bench / evals CLI
 ```

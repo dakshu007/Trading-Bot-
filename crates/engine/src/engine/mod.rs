@@ -211,6 +211,21 @@ impl Engine {
         })
     }
 
+    /// Advance the engine clock without a market event (live paper: wall
+    /// clock moves while no trades arrive). Settles simulated executions
+    /// whose arrival time has passed and samples equity. Never moves
+    /// backwards, so later events with older receipt times are still dropped
+    /// by the late-event policy in `step`.
+    pub fn advance_clock(&mut self, t: u64) {
+        let t = t.min(self.end_ms);
+        if t <= self.now || self.finished {
+            return;
+        }
+        self.now = t;
+        self.process_pending(t);
+        self.sample_equity(t);
+    }
+
     pub fn dataset(&self) -> &Arc<Dataset> {
         &self.ds
     }

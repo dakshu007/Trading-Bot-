@@ -285,7 +285,7 @@ pub struct CreateStrategy {
     parent_version: Option<u32>,
 }
 
-fn validated(doc: &Value) -> ApiResult<(StrategyDoc, String)> {
+pub(crate) fn validated(doc: &Value) -> ApiResult<(StrategyDoc, String)> {
     let parsed = parse_doc(doc).map_err(|rep| {
         ApiError::bad(
             "invalid_strategy",
@@ -307,10 +307,11 @@ fn validated(doc: &Value) -> ApiResult<(StrategyDoc, String)> {
     }
 }
 
-fn clean_source(s: Option<String>) -> String {
+pub(crate) fn clean_source(s: Option<String>) -> String {
     match s.as_deref() {
         Some("assistant") => "assistant".into(),
         Some("template") => "template".into(),
+        Some("live_variant") => "live_variant".into(),
         _ => "manual".into(),
     }
 }
@@ -356,7 +357,7 @@ pub async fn create_strategy(
     Ok(Json(json!({"strategy": rec})))
 }
 
-fn owned_strategy(s: &Store, ws: &str, id: &str) -> ApiResult<StrategyRec> {
+pub(crate) fn owned_strategy(s: &Store, ws: &str, id: &str) -> ApiResult<StrategyRec> {
     s.strategies
         .get(id)
         .filter(|x| x.workspace == ws)
@@ -1150,16 +1151,23 @@ pub async fn orders(
 
 pub async fn portfolio(State(st): State<St>, Extension(ws): Extension<Ws>) -> Json<Value> {
     let mut sessions = vec![];
+    let mut live_paper = vec![];
     for (id, p) in st.paper.lock().unwrap().iter() {
         let p = p.lock().unwrap();
         if p.workspace != ws.0 {
             continue;
         }
+        let is_live = p.live.is_some();
         let (cash, reserved) = p.engine.cash_atomic();
         let positions = p.engine.positions();
         let pos_value: u128 = positions.iter().map(|x| x.mark_value_atomic).sum();
-        sessions.push(json!({
-            "id": id, "name": p.name, "status": p.status, "modeLabel": "Demo replay",
+        let target = if is_live {
+            &mut live_paper
+        } else {
+            &mut sessions
+        };
+        target.push(json!({
+            "id": id, "name": p.name, "status": p.status, "modeLabel": if is_live { "Live paper" } else { "Demo replay" },
             "cashAtomic": cash.to_string(), "reservedAtomic": reserved.to_string(),
             "positionsValueAtomic": pos_value.to_string(), "equityAtomic": (cash + reserved + pos_value).to_string(),
             "positions": positions, "exposureAtomic": p.engine.risk.exposure().to_string(),
@@ -1167,7 +1175,7 @@ pub async fn portfolio(State(st): State<St>, Extension(ws): Extension<Ws>) -> Js
         }));
     }
     Json(
-        json!({"demo": sessions, "paper": [], "live": {"available": false, "reason": "Live trading is disabled in this build."}, "note": "Virtual balances only. Demo replay accounts are isolated per session and never touch real funds."}),
+        json!({"demo": sessions, "paper": live_paper, "paperAvailable": st.live.is_some(), "live": {"available": false, "reason": "Live trading is disabled in this build."}, "note": "Virtual balances only. Paper accounts are isolated per session and never touch real funds."}),
     )
 }
 

@@ -38,7 +38,7 @@ export function EmergencyStopButton() {
 
   return (
     <>
-      <button
+      <button type="button"
         onClick={() => setOpen(true)}
         data-testid="emergency-stop"
         aria-pressed={engaged}

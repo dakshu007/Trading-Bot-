@@ -35,6 +35,8 @@ pub enum Commitment {
     Processed,
     Confirmed,
     Finalized,
+    /// The source does not state the commitment level (e.g. an aggregator API).
+    Unknown,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

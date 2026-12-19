@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Ban, CheckCircle2, CircleDashed, CircleMinus, CircleStop, Lock, MinusCircle, Rocket, ShieldAlert, TriangleAlert, XCircle } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
+import { DevnetRehearsalPanel } from "@/components/live/LiveBits";
 import { PageHeader, PageBody, SyntheticNotice, Panel, Field, inputClass } from "@/components/app/Page";
 import { Dialog } from "@/components/app/Dialog";
 import { ErrorState, EmptyState, Skeleton } from "@/components/app/States";
@@ -133,6 +134,10 @@ function RehearsalReview({ d, onStop, onActivate, stopping }: { d: Deployment; o
           </ul>
         </Panel>
       </div>
+
+      <Panel title="Devnet signing rehearsal (test network)">
+        <DevnetRehearsalPanel deploymentId={d.id} deploymentStatus={d.status} />
+      </Panel>
 
       <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface/60 p-4">
         <div className="flex items-start gap-3 text-[12.5px] text-fg-muted">
@@ -273,7 +278,7 @@ export default function DeploymentsPage() {
                 <ul className="space-y-1.5">
                   {deps.map((d) => (
                     <li key={d.id}>
-                      <button
+                      <button type="button"
                         onClick={() => setSelected(d.id)}
                         aria-current={current?.id === d.id}
                         className={cn("w-full rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-accent", current?.id === d.id ? "border-accent/40 bg-accent-soft/30" : "border-line hover:border-line-strong")}

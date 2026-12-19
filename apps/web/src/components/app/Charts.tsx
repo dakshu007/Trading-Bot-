@@ -9,7 +9,9 @@ export interface Pt {
 
 const W = 800;
 
-function extent(vals: number[], pad = 0.06): [number, number] {
+/** Y-range of the data. The span is at least `minRel` of the magnitude, so that a tiny change
+ * (one 0.0001 SOL fee on a 10 SOL account) is not stretched into a chart-height "crash". */
+function extent(vals: number[], pad = 0.06, minRel = 0.002): [number, number] {
   let lo = Infinity,
     hi = -Infinity;
   for (const v of vals) {
@@ -21,6 +23,11 @@ function extent(vals: number[], pad = 0.06): [number, number] {
   if (lo === hi) {
     const d = Math.abs(lo) * 0.01 || 1;
     return [lo - d, hi + d];
+  }
+  const minSpan = Math.max(Math.abs(lo), Math.abs(hi)) * minRel;
+  if (hi - lo < minSpan) {
+    const mid = (hi + lo) / 2;
+    return [mid - minSpan / 2, mid + minSpan / 2];
   }
   const d = (hi - lo) * pad;
   return [lo - d, hi + d];

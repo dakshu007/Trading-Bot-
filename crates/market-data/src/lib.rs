@@ -2,6 +2,7 @@
 //! fixture generator. Everything produced here is labeled synthetic.
 
 pub mod fixture;
+pub mod live;
 pub mod snapshot;
 
 use serde::{Deserialize, Serialize};

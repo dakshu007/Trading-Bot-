@@ -1,6 +1,10 @@
-//! Demo-replay paper sessions. A session replays the recorded synthetic
-//! fixture through the *same* engine used by backtests, paced by a virtual
-//! clock. It is labelled "Demo replay" everywhere: it is not live paper.
+//! Paper sessions. Two sources share the *same* engine used by backtests:
+//! - **Demo replay**: replays the recorded synthetic fixture, paced by a
+//!   virtual clock. Labelled "Demo replay" everywhere.
+//! - **Live paper** (opt-in, `MARKET_DATA_PROVIDER=geckoterminal`): real
+//!   Solana trades polled from GeckoTerminal drive the engine in wall-clock
+//!   time; fills are simulated against estimated reserves and funds are
+//!   virtual. Labelled "Live paper" with its source and lag. See `live.rs`.
 
 use crate::routes::run_config;
 use crate::*;
@@ -30,10 +34,15 @@ pub struct PaperSession {
     pub cursor: usize,
     pub virtual_now: u64,
     pub log: Vec<Value>,
+    /// Present for live-paper sessions only.
+    pub live: Option<crate::live::LiveFeedState>,
 }
 
 impl PaperSession {
     pub fn advance(&mut self, ds: &Dataset, virt_ms: u64) {
+        if self.live.is_some() {
+            return;
+        }
         if self.status != "running" && self.status != "paused" {
             return;
         }
@@ -56,7 +65,7 @@ impl PaperSession {
         }
     }
 
-    fn push_log(&mut self, kind: &str, msg: &str) {
+    pub fn push_log(&mut self, kind: &str, msg: &str) {
         self.log.push(
             json!({"tMs": now_ms(), "replayMs": self.virtual_now, "kind": kind, "message": msg}),
         );
@@ -65,7 +74,8 @@ impl PaperSession {
         }
     }
 
-    pub fn snapshot(&self, ds: &Dataset, detail: bool) -> Value {
+    pub fn snapshot(&self, detail: bool) -> Value {
+        let ds = self.engine.dataset().clone();
         let (cash, reserved) = self.engine.cash_atomic();
         let positions = self.engine.positions();
         let pos_value: u128 = positions.iter().map(|p| p.mark_value_atomic).sum();
@@ -85,6 +95,13 @@ impl PaperSession {
             "counters": self.engine.counters,
             "metrics": self.engine.metrics_now(),
         });
+        if let Some(l) = &self.live {
+            v["modeLabel"] = json!("Live paper");
+            v["source"] = l.source_json(&self.engine);
+            v["progress"] = json!(((now_ms().saturating_sub(self.engine.start_ms())) as f64
+                / total as f64)
+                .min(1.0));
+        }
         if detail {
             v["orders"] = serde_json::to_value(self.engine.recent_orders(60)).unwrap_or_default();
             v["traces"] = serde_json::to_value(self.engine.last_traces(80)).unwrap_or_default();
@@ -119,7 +136,9 @@ pub fn spawn_pacer(st: St) {
             for s in sessions {
                 let ds = st.ds.clone();
                 let mut s = s.lock().unwrap();
-                if s.status == "running" || s.status == "paused" {
+                if s.live.is_some() {
+                    crate::live::tick_session(&mut s, now_ms());
+                } else if s.status == "running" || s.status == "paused" {
                     let speed = s.speed as u64;
                     s.advance(&ds, TICK_MS * speed);
                 }
@@ -141,6 +160,12 @@ pub struct CreateBody {
     speed: Option<u32>,
     #[serde(default)]
     cost_profile_id: Option<String>,
+    /// "fixture" (default) or "live".
+    #[serde(default)]
+    source: Option<String>,
+    /// Live only: pool addresses to watch (1-5).
+    #[serde(default)]
+    pools: Vec<String>,
 }
 
 pub async fn create(
@@ -173,6 +198,13 @@ pub async fn create(
             p.workspace == ws.0 && (p.status == "running" || p.status == "paused")
         })
         .count();
+    let live_source = b.source.as_deref() == Some("live");
+    if !live_source && b.source.as_deref().is_some_and(|x| x != "fixture") {
+        return Err(ApiError::bad(
+            "unknown_source",
+            "source must be \"fixture\" or \"live\".",
+        ));
+    }
     if active >= 8 {
         return Err(ApiError::new(
             StatusCode::TOO_MANY_REQUESTS,
@@ -181,6 +213,10 @@ pub async fn create(
         ));
     }
     let mut cfg = run_config(b.capital_sol.as_deref(), b.cost_profile_id.clone(), None)?;
+    if live_source {
+        return crate::live::create_live_session(&st, &ws, strategy_name, v, cfg, b.name, b.pools)
+            .await;
+    }
     cfg.mode = Mode::DemoReplay;
     cfg.max_traces = 4_000;
     let compiled = compile(&v.doc, &CompileContext::default())
@@ -212,6 +248,7 @@ pub async fn create(
         cursor: 0,
         virtual_now: start,
         log: vec![],
+        live: None,
     };
     sess.push_log(
         "started",
@@ -229,7 +266,7 @@ pub async fn create(
         &id,
         format!("{} v{}", b.strategy_id, v.version),
     );
-    let snap = sess.snapshot(&st.ds, false);
+    let snap = sess.snapshot(false);
     st.paper
         .lock()
         .unwrap()
@@ -245,7 +282,7 @@ pub async fn list(State(st): State<St>, Extension(ws): Extension<Ws>) -> Json<Va
         .values()
         .filter_map(|p| {
             let p = p.lock().unwrap();
-            (p.workspace == ws.0).then(|| p.snapshot(&st.ds, false))
+            (p.workspace == ws.0).then(|| p.snapshot(false))
         })
         .collect();
     out.sort_by(|a, b| b["id"].as_str().cmp(&a["id"].as_str()));
@@ -273,7 +310,7 @@ pub async fn get(
 ) -> ApiResult<Json<Value>> {
     let s = owned(&st, &ws.0, &id)?;
     let s = s.lock().unwrap();
-    Ok(Json(json!({"session": s.snapshot(&st.ds, true)})))
+    Ok(Json(json!({"session": s.snapshot(true)})))
 }
 
 #[derive(Deserialize)]
@@ -358,6 +395,12 @@ pub async fn action(
                 format!("Simulated closure requested for {n} position(s); fills depend on simulated quotes and may fail.")
             }
         }
+        "set_speed" if s.live.is_some() => {
+            return Err(ApiError::bad(
+                "invalid_action",
+                "Live paper runs in real time; speed cannot be changed.",
+            ))
+        }
         "set_speed" => {
             let sp = b.speed.filter(|x| SPEEDS.contains(x)).ok_or_else(|| {
                 ApiError::bad(
@@ -381,7 +424,5 @@ pub async fn action(
         .lock()
         .unwrap()
         .audit(&ws.0, &format!("paper.{kind}"), &id, msg.clone());
-    Ok(Json(
-        json!({"message": msg, "session": s.snapshot(&st.ds, false)}),
-    ))
+    Ok(Json(json!({"message": msg, "session": s.snapshot(false)})))
 }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { KeyRound, Lock, Moon, Sun } from "lucide-react";
 import { useApi } from "@/lib/hooks";
 import { PageHeader, PageBody, Panel, Field, inputClass } from "@/components/app/Page";
+import { ProviderStatusPanel } from "@/components/live/LiveBits";
 import { ErrorState, LoadingBlock } from "@/components/app/States";
 import { Badge, Kbd } from "@/components/ui";
 import { KVWide, Mono, useLocalStorage } from "@/components/ops/common";
@@ -42,10 +43,10 @@ export default function SettingsPage() {
               <div>
                 <div className="mb-1.5 text-[12px] font-medium text-fg-muted">Theme</div>
                 <div className="flex gap-2">
-                  <button aria-pressed="true" className="inline-flex h-9 items-center gap-2 rounded-lg border border-accent/40 bg-accent-soft px-3 text-[13px] text-fg">
+                  <button type="button" aria-pressed="true" className="inline-flex h-9 items-center gap-2 rounded-lg border border-accent/40 bg-accent-soft px-3 text-[13px] text-fg">
                     <Moon className="size-4" aria-hidden /> Graphite dark
                   </button>
-                  <button disabled aria-disabled="true" className="inline-flex h-9 cursor-not-allowed items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-fg-subtle" title="Not available yet">
+                  <button type="button" disabled aria-disabled="true" className="inline-flex h-9 cursor-not-allowed items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-fg-subtle" title="Not available yet">
                     <Sun className="size-4" aria-hidden /> Light
                   </button>
                 </div>
@@ -92,12 +93,16 @@ export default function SettingsPage() {
             )}
           </Panel>
 
+          <Panel title="Integrations" className="xl:col-span-2">
+            <ProviderStatusPanel />
+          </Panel>
+
           <Panel title="Market data">
             {m && (
               <>
                 <KVWide
                   items={[
-                    ["Provider", <Badge key="p" variant="demo">fixture (synthetic)</Badge>],
+                    ["Loaded dataset", <Badge key="p" variant="demo">fixture (synthetic)</Badge>],
                     ["Dataset", <Mono key="d">{m.dataset.id}</Mono>],
                     ["Hash", <Mono key="h" title={m.dataset.hash}>{shortHash(m.dataset.hash)}</Mono>],
                     ["Generator", <Mono key="g">{m.dataset.generatorVersion}</Mono>],

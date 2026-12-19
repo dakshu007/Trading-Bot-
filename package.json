@@ -4,6 +4,7 @@
   "packageManager": "pnpm@10.28.0",
   "scripts": {
     "dev": "bash scripts/dev.sh",
+    "dev:live": "bash scripts/dev.sh --live",
     "api": "cargo run --release -p studio-api",
     "web": "pnpm --filter @studio/web dev",
     "build": "cargo build --release --workspace && pnpm --filter @studio/web build",

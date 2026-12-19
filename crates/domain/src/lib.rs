@@ -26,6 +26,8 @@ pub const ONE_QUOTE: u128 = 1_000_000_000;
 pub enum Mode {
     Backtest,
     DemoReplay,
+    /// Real market data, simulated fills and virtual funds. Never signs.
+    LivePaper,
     Live,
 }
 
@@ -34,6 +36,7 @@ impl Mode {
         match self {
             Mode::Backtest => "Historical replay (synthetic fixture)",
             Mode::DemoReplay => "Demo replay",
+            Mode::LivePaper => "Live paper",
             Mode::Live => "Live",
         }
     }

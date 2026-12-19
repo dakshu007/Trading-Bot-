@@ -2,11 +2,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Search, Star } from "lucide-react";
+import { ArrowDown, ArrowUp, Radio, Search, Star } from "lucide-react";
 import { useApi } from "@/lib/hooks";
 import { PageHeader, PageBody, SyntheticNotice, Panel, Segmented, inputClass, th, td } from "@/components/app/Page";
 import { ErrorState, Skeleton, EmptyState } from "@/components/app/States";
-import { Badge } from "@/components/ui";
+import { Badge, ButtonLink } from "@/components/ui";
 import { Change, CopyButton, Mono, SafetyUnknown, useLocalStorage } from "@/components/ops/common";
 import { FreshnessChip, VenueLabel } from "@/components/ops/market-bits";
 import { duration, int, price, shortId, sol, utc } from "@/lib/format";
@@ -62,7 +62,7 @@ export default function MarketsPage() {
     const active = sort.key === k;
     return (
       <th className={cn(th, right && "text-right")} aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-        <button
+        <button type="button"
           className={cn("inline-flex items-center gap-1 uppercase hover:text-fg focus-visible:outline-2 focus-visible:outline-accent", active && "text-fg")}
           onClick={() => setSort({ key: k, dir: active ? (sort.dir === 1 ? -1 : 1) : k === "symbol" ? 1 : -1 })}
         >
@@ -79,7 +79,14 @@ export default function MarketsPage() {
         eyebrow="Market Explorer"
         title="Markets"
         description="Pools and instruments in the loaded dataset. Rows are pools; each fixture token trades in exactly one pool, so nothing is double-counted. Token safety is never asserted."
-        actions={<Badge variant="demo">Synthetic</Badge>}
+        actions={
+          <>
+            <Badge variant="demo">Synthetic</Badge>
+            <ButtonLink href="/markets/live" size="sm" variant="secondary" data-testid="live-markets-link">
+              <Radio className="size-4" aria-hidden /> Live markets
+            </ButtonLink>
+          </>
+        }
       />
       <PageBody>
         <SyntheticNotice>
@@ -101,7 +108,7 @@ export default function MarketsPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Segmented label="Venue filter" value={venue} onChange={setVenue} options={[{ value: "all", label: "All venues" }, ...venues.map((v) => ({ value: v, label: v.replace(/^fixture-/, "") }))]} />
-            <button
+            <button type="button"
               onClick={() => setOnlyWatch(!onlyWatch)}
               aria-pressed={onlyWatch}
               className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium", onlyWatch ? "border-warning/40 bg-warning-soft text-warning" : "border-line-strong text-fg-muted hover:text-fg")}
@@ -163,7 +170,7 @@ export default function MarketsPage() {
                     {rows.map((r) => (
                       <tr key={r.id} className="group cursor-pointer hover:bg-white/[0.025]" onClick={() => router.push(`/markets/${r.id}`)}>
                         <td className={cn(td, "pr-0")}>
-                          <button
+                          <button type="button"
                             aria-label={watch.includes(r.id) ? `Remove ${r.symbol} from watchlist` : `Add ${r.symbol} to watchlist`}
                             aria-pressed={watch.includes(r.id)}
                             onClick={(e) => {

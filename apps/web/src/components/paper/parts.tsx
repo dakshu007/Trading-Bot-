@@ -130,7 +130,7 @@ export function OrderRow({ o }: { o: Order }) {
     <>
       <tr className="hover:bg-white/[0.02]">
         <td className={td}>
-          <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Show state history for ${o.id}`} className="inline-flex items-center gap-1 font-mono text-[12px] text-fg-muted hover:text-fg">
+          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`Show state history for ${o.id}`} className="inline-flex items-center gap-1 font-mono text-[12px] text-fg-muted hover:text-fg">
             <ChevronRight className={cn("size-3 transition-transform", open && "rotate-90")} aria-hidden />
             {o.id}
           </button>

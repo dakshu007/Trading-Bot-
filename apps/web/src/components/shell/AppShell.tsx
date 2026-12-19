@@ -25,6 +25,7 @@ import {
 import { Wordmark, LogoMark } from "./Logo";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
+import { useProviders } from "@/components/live/LiveBits";
 
 export interface NavItem {
   href: string;
@@ -101,8 +102,16 @@ export function AppShell({
   headerActions,
   health,
   workspaceName = "Demo workspace",
-  modeLabel = "DEMO · synthetic data",
+  modeLabel,
 }: AppShellProps) {
+  // The badge must tell the truth about data: synthetic by default, real market data when the
+  // live provider is configured. Execution is simulated in every mode.
+  const providers = useProviders();
+  const liveData = !!providers.data?.marketData.configured;
+  const label = modeLabel ?? (liveData ? "DEMO · real data · simulated fills" : "DEMO · synthetic data");
+  const labelTitle = liveData
+    ? "Demo replay uses synthetic data; Live paper uses real Solana trades (GeckoTerminal). All fills are simulated with virtual funds."
+    : "All market data in this build is synthetic fixture data";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
@@ -216,8 +225,8 @@ export function AppShell({
               <Bot className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span className="truncate text-[13px] font-medium text-fg">{workspaceName}</span>
-            <Badge variant="demo" className="hidden sm:inline-flex" title="All market data in this build is synthetic fixture data">
-              {modeLabel}
+            <Badge variant="demo" className="hidden sm:inline-flex" title={labelTitle}>
+              {label}
             </Badge>
             <Badge variant="demo" className="sm:hidden">
               DEMO

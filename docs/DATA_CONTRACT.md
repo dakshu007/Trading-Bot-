@@ -15,5 +15,15 @@ Every API payload that carries market data includes `synthetic: true` / `dataLab
 - Candle indicators update only on candle close — no same-candle lookahead.
 - Delisted/abandoned behaviour: some fixture tokens decay to inactivity; nothing is removed (no survivorship filter).
 
+## Live source (opt-in, `MARKET_DATA_PROVIDER=geckoterminal`)
+- Provider: GeckoTerminal public REST API (free, no key, attribution required and shown). `sourceId` 2, `datasetId` `live-geckoterminal`, `synthetic: false`.
+- Only SOL-quoted pools with known decimals, price and liquidity are tradable; others are listed but disabled. Venue ids `live-pumpswap`, `live-pumpfun`, `live-raydium`, `live-meteora`, `live-orca`, `live-other` (`supported: false`: we read trades, we do not execute on any venue).
+- Trades are polled (≤ 10 requests/min, 8 s cadence, round-robin over pools). The first poll only seeds the de-duplication set: **history is not backfilled**, so rolling windows warm up from session start (2–60 min, from the strategy's longest window).
+- `sourceTimeMs` = block time; `receiptTimeMs` = our poll time. Observed lag is 30–80 s, so live variants raise `maxDataAgeMs` to ≥ 120 s and say so in the version note.
+- Ordering: `(block, eventIndex, tx)` within a poll; `ordering = SlotOnly`, `commitment = Unknown` (the source does not state it).
+- De-duplication by trade id (bounded 4,000-id set). A full page with no overlap is a **possible gap**: a `FeedHealth::Degraded` event freezes entries on that venue until a clean poll. No poll for 180 s marks the session stale (entries frozen).
+- Reserves are **estimated** (`reserve_in_usd / 2`, then held at constant product per trade, re-anchored every ~2 min). Fills are a price-based approximation, not an on-chain execution replay.
+- Anomalous trades (zero/negative amounts, wrong mint) are skipped and counted, never guessed.
+
 ## Not implemented
-Real providers, corrections/forks, late-event watermarks beyond the fixture, Parquet storage, licensing metadata for real data.
+Streaming providers, historical backfill of real data, corrections/forks, late-event watermarks beyond the fixture, Parquet storage, licensing metadata for real data.

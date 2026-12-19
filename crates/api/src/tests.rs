@@ -20,6 +20,11 @@ fn test_app(dir: Option<std::path::PathBuf>) -> St {
             haiku: "claude-haiku-5-5".into(),
         },
         live_requested: false,
+        market_provider: "fixture".into(),
+        market_endpoint: None,
+        solana_rpc_url: None,
+        signer_provider: "mock".into(),
+        devnet_rpc_url: studio_adapters::solana::DEFAULT_DEVNET_RPC.into(),
     };
     build_app(cfg).unwrap()
 }
@@ -557,3 +562,139 @@ async fn assistant_streams_validated_proposal() {
     assert_eq!(v["validation"]["valid"], true, "{v}");
     assert_eq!(v["response"]["provenance"]["mock"], true);
 }
+
+#[tokio::test]
+async fn integrations_are_off_by_default() {
+    let st = test_app(None);
+    assert!(st.live.is_none() && st.rpc.is_none() && st.signer.is_none());
+    let (s, v) = call(&st, "GET", "/v1/providers", Some("tok-a"), None).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(v["marketData"]["configured"], false);
+    assert_eq!(v["solanaRpc"]["configured"], false);
+    assert_eq!(v["signer"]["configured"], false);
+    assert_eq!(v["execution"]["liveTradingEnabled"], false);
+    for (m, uri, code) in [
+        ("GET", "/v1/live/markets", "live_data_unavailable"),
+        ("GET", "/v1/solana/network", "rpc_unavailable"),
+        (
+            "GET",
+            "/v1/wallet/9WTHZuyJwCXwxKaunPaowBwv3iFdBGeEuBS9GykLPHmp",
+            "rpc_unavailable",
+        ),
+        ("GET", "/v1/signer", "signer_unavailable"),
+        ("POST", "/v1/signer/airdrop", "signer_unavailable"),
+        (
+            "POST",
+            "/v1/deployments/dep_1/devnet-rehearsal",
+            "signer_unavailable",
+        ),
+    ] {
+        let (s, v) = call(&st, m, uri, Some("tok-a"), None).await;
+        assert_eq!(s, StatusCode::SERVICE_UNAVAILABLE, "{uri}");
+        assert_eq!(v["error"]["code"], code, "{uri}");
+    }
+    // Unauthenticated callers never reach the integrations.
+    let (s, _) = call(&st, "GET", "/v1/providers", None, None).await;
+    assert_eq!(s, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn live_paper_requires_provider_and_live_venue() {
+    let st = test_app(None);
+    let id = create_strategy(&st, "tok-a").await;
+    let body = json!({"strategyId": id, "version": 1, "source": "live", "pools": ["9WTHZuyJwCXwxKaunPaowBwv3iFdBGeEuBS9GykLPHmp"]});
+    let (s, v) = call(&st, "POST", "/v1/paper/sessions", Some("tok-a"), Some(body)).await;
+    assert_eq!(s, StatusCode::SERVICE_UNAVAILABLE, "{v}");
+    let (s, v) = call(
+        &st,
+        "POST",
+        "/v1/paper/sessions",
+        Some("tok-a"),
+        Some(json!({"strategyId": id, "version": 1, "source": "nope"})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{v}");
+}
+
+#[tokio::test]
+async fn live_variant_is_a_new_immutable_version() {
+    let st = test_app(None);
+    let id = create_strategy(&st, "tok-a").await;
+    let (s, v) = call(
+        &st,
+        "POST",
+        &format!("/v1/strategies/{id}/live-variant"),
+        Some("tok-a"),
+        Some(json!({"version": 1})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{v}");
+    let ver = &v["version"];
+    assert_eq!(ver["version"], 2);
+    assert_eq!(ver["parent"], 1);
+    assert_eq!(ver["source"], "live_variant");
+    let venues: Vec<String> =
+        serde_json::from_value(ver["doc"]["universe"]["venues"].clone()).unwrap();
+    assert!(venues.iter().all(|v| v.starts_with("live-")), "{venues:?}");
+    assert!(ver["doc"]["limits"]["maxDataAgeMs"].as_u64().unwrap() >= 120_000);
+    // v1 unchanged.
+    let (_, vs) = call(
+        &st,
+        "GET",
+        &format!("/v1/strategies/{id}"),
+        Some("tok-a"),
+        None,
+    )
+    .await;
+    let v1 = vs["strategy"]["versions"]
+        .as_array()
+        .or(vs["versions"].as_array())
+        .unwrap()
+        .iter()
+        .find(|x| x["version"] == 1)
+        .unwrap()
+        .clone();
+    assert!(v1["doc"]["universe"]["venues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|x| x.as_str().unwrap().starts_with("fixture-")));
+    // Idempotent: same content → existing version, no new revision.
+    let (_, again) = call(
+        &st,
+        "POST",
+        &format!("/v1/strategies/{id}/live-variant"),
+        Some("tok-a"),
+        Some(json!({"version": 1})),
+    )
+    .await;
+    assert_eq!(again["existing"], true);
+    // Other workspaces cannot derive from it.
+    let (s, _) = call(
+        &st,
+        "POST",
+        &format!("/v1/strategies/{id}/live-variant"),
+        Some("tok-b"),
+        Some(json!({"version": 1})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+}
+
+#[test]
+fn config_refuses_mainnet_or_real_execution_providers() {
+    let _guard = ENV_LOCK.lock().unwrap();
+    std::env::set_var("SIGNER_PROVIDER", "mainnet");
+    assert!(AppConfig::from_env().is_err());
+    std::env::set_var("SIGNER_PROVIDER", "devnet-sandbox");
+    std::env::set_var("EXECUTION_PROVIDER", "jupiter");
+    assert!(AppConfig::from_env().is_err());
+    std::env::remove_var("EXECUTION_PROVIDER");
+    std::env::set_var("MARKET_DATA_PROVIDER", "somewhere");
+    assert!(AppConfig::from_env().is_err());
+    std::env::remove_var("MARKET_DATA_PROVIDER");
+    assert!(AppConfig::from_env().is_ok());
+    std::env::remove_var("SIGNER_PROVIDER");
+}
+
+static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());

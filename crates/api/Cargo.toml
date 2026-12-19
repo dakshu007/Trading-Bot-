@@ -24,6 +24,7 @@ studio-risk.workspace = true
 studio-simulator.workspace = true
 studio-engine.workspace = true
 studio-ai.workspace = true
+studio-adapters.workspace = true
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

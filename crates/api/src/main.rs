@@ -1,7 +1,10 @@
 //! Control API (Axum). Workspace-scoped, bearer-authenticated (local dev
 //! tokens), never on the trading hot path. Live trading is not wired: the
 //! activation endpoint always refuses with `live_trading_disabled`.
+//! Optional, opt-in integrations (live market data, read-only Solana RPC,
+//! devnet sandbox signer) live in `live.rs` and are off by default.
 
+mod live;
 mod paper;
 mod routes;
 mod store;
@@ -31,6 +34,14 @@ pub struct AppConfig {
     pub tokens: HashMap<String, String>,
     pub model: ModelConfig,
     pub live_requested: bool,
+    /// `fixture` (default) or `geckoterminal`.
+    pub market_provider: String,
+    pub market_endpoint: Option<String>,
+    /// Read-only Solana RPC for network status and wallet watch.
+    pub solana_rpc_url: Option<String>,
+    /// `mock` (default) or `devnet-sandbox`.
+    pub signer_provider: String,
+    pub devnet_rpc_url: String,
 }
 
 impl AppConfig {
@@ -41,9 +52,23 @@ impl AppConfig {
         if mode != "demo" {
             anyhow::bail!("APP_MODE={mode} is not supported in this build; only `demo` exists. Live configuration is incomplete by design.");
         }
-        if env("EXECUTION_PROVIDER", "mock") != "mock" || env("SIGNER_PROVIDER", "mock") != "mock" {
-            anyhow::bail!("Only mock execution and signer providers exist in this build.");
+        if env("EXECUTION_PROVIDER", "mock") != "mock" {
+            anyhow::bail!("Only the mock execution provider exists in this build. Real-money execution is not implemented.");
         }
+        let signer_provider = env("SIGNER_PROVIDER", "mock");
+        if !["mock", "devnet-sandbox"].contains(&signer_provider.as_str()) {
+            anyhow::bail!("SIGNER_PROVIDER must be `mock` or `devnet-sandbox`; no mainnet signer exists in this build.");
+        }
+        let market_provider = env("MARKET_DATA_PROVIDER", "fixture");
+        if !["fixture", "geckoterminal"].contains(&market_provider.as_str()) {
+            anyhow::bail!("MARKET_DATA_PROVIDER must be `fixture` or `geckoterminal`.");
+        }
+        let opt = |k: &str| {
+            std::env::var(k)
+                .ok()
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+        };
         let mut tokens = HashMap::new();
         for pair in env(
             "DEV_API_TOKENS",
@@ -71,6 +96,12 @@ impl AppConfig {
                 haiku: env("MODEL_HAIKU", "claude-haiku-5-5"),
             },
             live_requested,
+            market_provider,
+            market_endpoint: opt("MARKET_DATA_ENDPOINT"),
+            solana_rpc_url: opt("SOLANA_RPC_URL"),
+            signer_provider,
+            devnet_rpc_url: opt("SOLANA_DEVNET_RPC_URL")
+                .unwrap_or_else(|| studio_adapters::solana::DEFAULT_DEVNET_RPC.into()),
         })
     }
 }
@@ -86,6 +117,11 @@ pub struct App {
     pub started: Instant,
     pub requests: AtomicU64,
     pub assistant_requests: AtomicU64,
+    pub live: Option<Arc<live::LiveHub>>,
+    pub rpc: Option<Arc<studio_adapters::solana::SolanaRpc>>,
+    pub signer: Option<Arc<live::SignerState>>,
+    /// Devnet rehearsal records: id → (workspace, record).
+    pub rehearsals: Mutex<HashMap<String, (String, serde_json::Value)>>,
 }
 
 pub type St = Arc<App>;
@@ -164,6 +200,46 @@ pub fn build_app(cfg: AppConfig) -> anyhow::Result<St> {
         studio_ai::evals::load_corpus(studio_ai::evals::CORPUS_V1).map_err(anyhow::Error::msg)?;
     let evals =
         studio_ai::evals::run_eval(&studio_ai::mock::MockModelProvider, &cfg.model, &corpus);
+    let live = if cfg.market_provider == "geckoterminal" {
+        let gecko = studio_adapters::gecko::GeckoClient::new(
+            cfg.market_endpoint.as_deref(),
+            studio_adapters::gecko::DEFAULT_RATE_PER_MIN,
+        )
+        .map_err(anyhow::Error::msg)?;
+        Some(Arc::new(live::LiveHub {
+            gecko,
+            explorer: Mutex::new(None),
+            status: Mutex::new(Default::default()),
+            backoff_until_ms: Default::default(),
+        }))
+    } else {
+        None
+    };
+    let rpc = match &cfg.solana_rpc_url {
+        Some(u) => Some(Arc::new(
+            studio_adapters::solana::SolanaRpc::new(u).map_err(anyhow::Error::msg)?,
+        )),
+        None => None,
+    };
+    let signer = if cfg.signer_provider == "devnet-sandbox" {
+        let dir = cfg.data_dir.clone().ok_or_else(|| {
+            anyhow::anyhow!(
+                "SIGNER_PROVIDER=devnet-sandbox needs a DATA_DIR to keep its throwaway key"
+            )
+        })?;
+        let signer = studio_adapters::signer::DevnetSigner::load_or_create(
+            &dir.join("devnet-sandbox-key.json"),
+        )
+        .map_err(anyhow::Error::msg)?;
+        Some(Arc::new(live::SignerState {
+            signer,
+            rpc: studio_adapters::solana::SolanaRpc::new(&cfg.devnet_rpc_url)
+                .map_err(anyhow::Error::msg)?,
+            busy: Default::default(),
+        }))
+    } else {
+        None
+    };
     let app = Arc::new(App {
         cfg,
         ds,
@@ -175,6 +251,10 @@ pub fn build_app(cfg: AppConfig) -> anyhow::Result<St> {
         started: Instant::now(),
         requests: AtomicU64::new(0),
         assistant_requests: AtomicU64::new(0),
+        live,
+        rpc,
+        signer,
+        rehearsals: Mutex::new(HashMap::new()),
     });
     routes::restore_jobs(&app);
     Ok(app)
@@ -228,6 +308,22 @@ pub fn router(st: St) -> Router {
         .route("/v1/model-evals", get(routes::model_evals))
         .route("/v1/operations", get(routes::operations))
         .route("/v1/audit", get(routes::audit))
+        .route("/v1/providers", get(live::providers))
+        .route("/v1/live/markets", get(live::live_markets))
+        .route("/v1/strategies/{id}/live-variant", post(live::live_variant))
+        .route("/v1/solana/network", get(live::network))
+        .route("/v1/wallet/{address}", get(live::wallet))
+        .route("/v1/signer", get(live::signer_status))
+        .route("/v1/signer/airdrop", post(live::signer_airdrop))
+        .route(
+            "/v1/deployments/{id}/devnet-rehearsal",
+            post(live::devnet_rehearsal),
+        )
+        .route("/v1/devnet-rehearsals", get(live::list_rehearsals))
+        .route(
+            "/v1/devnet-rehearsals/{id}/refresh",
+            post(live::refresh_rehearsal),
+        )
         .route_layer(middleware::from_fn_with_state(st.clone(), auth));
     Router::new()
         .route("/v1/health", get(routes::health))
@@ -251,6 +347,16 @@ async fn main() -> anyhow::Result<()> {
     let app = build_app(cfg)?;
     tracing::info!(events = app.ds.events.len(), dataset = %app.ds.manifest.hash, "synthetic fixture loaded");
     paper::spawn_pacer(app.clone());
+    live::spawn_poller(app.clone());
+    if let Some(h) = &app.live {
+        tracing::info!(endpoint = %h.gecko.endpoint_redacted(), "live market data enabled (GeckoTerminal, simulated fills)");
+    }
+    if let Some(r) = &app.rpc {
+        tracing::info!(endpoint = %r.url_redacted(), "read-only Solana RPC enabled");
+    }
+    if let Some(s) = &app.signer {
+        tracing::info!(pubkey = %s.signer.pubkey(), "devnet sandbox signer enabled (devnet only, memo-only policy)");
+    }
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     tracing::info!(
         "AI Trading Studio API listening on http://{addr} (demo mode, live trading disabled)"

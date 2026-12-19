@@ -494,7 +494,8 @@ export interface PortfolioSession {
 
 export interface PortfolioResponse {
   demo: PortfolioSession[];
-  paper: unknown[];
+  paper: PortfolioSession[];
+  paperAvailable?: boolean;
   live: { available: boolean; reason: string };
   note: string;
 }

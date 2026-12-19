@@ -40,6 +40,14 @@ impl Default for CompileContext {
                 "fixture-pumpfun".into(),
                 "fixture-pumpswap".into(),
                 "fixture-meteora".into(),
+                // Live-data venue families (GeckoTerminal). Data only: no
+                // execution adapter; usable in live paper sessions.
+                "live-pumpswap".into(),
+                "live-pumpfun".into(),
+                "live-raydium".into(),
+                "live-meteora".into(),
+                "live-orca".into(),
+                "live-other".into(),
             ],
             quote_assets: vec![QUOTE_ASSET.into()],
             cost_profiles: vec![

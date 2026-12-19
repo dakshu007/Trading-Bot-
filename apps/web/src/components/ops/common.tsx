@@ -227,7 +227,7 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: { value
   return (
     <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">
       {tabs.map((t) => (
-        <button
+        <button type="button"
           key={t.value}
           role="tab"
           id={`tab-${t.value}`}

@@ -90,7 +90,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
   return (
     <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line-strong bg-bg/60 p-0.5">
       {options.map((o) => (
-        <button
+        <button type="button"
           key={String(o.value)}
           role="radio"
           aria-checked={o.value === value}
